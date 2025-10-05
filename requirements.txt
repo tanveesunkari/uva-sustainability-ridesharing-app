@@ -1,4 +1,5 @@
 asgiref==3.9.2
+dj-database-url==3.0.1
 django==4.2.25
 gunicorn==23.0.0
 packaging==25.0
