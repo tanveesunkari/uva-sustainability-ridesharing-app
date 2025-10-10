@@ -59,10 +59,8 @@ WSGI_APPLICATION = "myproject.wsgi.application"
 # Database
 # Heroku provides DATABASE_URL, fallback to SQLite locally
 DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{os.path.join(BASE_DIR, 'db.sqlite3')}",
-        conn_max_age=600,
-        ssl_require=False,
+    'default': dj_database_url.config(
+        default=os.getenv('DATABASE_URL')
     )
 }
 
