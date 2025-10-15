@@ -20,4 +20,5 @@ from django.urls import path, include
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("accounts.urls")), #for testing currently
+    path("accounts/", include("allauth.urls")), # Social login
 ]

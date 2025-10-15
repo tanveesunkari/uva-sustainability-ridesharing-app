@@ -6,7 +6,7 @@ from django.contrib.auth.models import User
 # Create your views here.
 
 def home(request):
-    return HttpResponse("Accounts app is working!") #this function will print this once called by views.urls.py
+    return render(request, "accounts/home.html") #this function will print this once called by views.urls.py
 
 def test(request):
     return render(request, 'accounts/login.html') #just for testing
