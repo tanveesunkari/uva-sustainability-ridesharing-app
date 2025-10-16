@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # read .env file
-load_dotenv(BASE_DIR/".env")
+load_dotenv() #should work regardless of how .env is named
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-2=cup$cofu0o86e4ttram8xm2+&x2hxj+0!!__dg%0j3cj=n$-")
