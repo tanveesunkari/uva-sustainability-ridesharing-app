@@ -1,9 +1,13 @@
 from pathlib import Path
 import os
 import dj_database_url  # ⬅️ new import for Heroku DB
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# read .env file
+load_dotenv(BASE_DIR/".env")
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-2=cup$cofu0o86e4ttram8xm2+&x2hxj+0!!__dg%0j3cj=n$-")
@@ -114,6 +118,11 @@ SOCIALACCOUNT_PROVIDERS = {
     "google": {
         "SCOPE": ["profile", "email"],
         "AUTH_PARAMS": {"access_type": "online", "prompt": "select_account"},
+        "APP": {
+            "client_id": os.environ.get("GOOGLE_CLIENT_ID", ""),
+            "secret": os.environ.get("GOOGLE_CLIENT_SECRET", ""),
+            "key": "",
+        },
     }
 }
 
