@@ -15,9 +15,3 @@ def set_user_type_on_signup(request, user, **kwargs):
     if user.email.lower() == hardcoded_email:
         user.user_type = "moderator"
         user.save()
-
-@receiver(user_logged_out)
-def set_user_type_on_signout(request, user, **kwargs):
-    if user.email.lower() == "nolan.rehrig03@gmail.com":
-        user.user_type = "student"
-        user.save()
