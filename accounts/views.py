@@ -10,3 +10,6 @@ def home(request):
 
 def test(request):
     return render(request, 'accounts/login.html') #just for testing
+
+def index(request):
+    return render(request, "accounts/index.html") #main page when opening app
