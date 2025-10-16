@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <title>Moderator Settings</title>
+
+        <style>
+            *{
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                font-family: "Helvetic Neue", Helvetica, Arial, sans-serif;
+            }
+            body {
+                font-family: "Inter", sans-serif;
+                background: #f7f9fc;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+                margin: 0;
+            }
+            main {
+                text-align: center;
+                background: white;
+                padding: 2rem 4rem;
+                border-radius: 1rem;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+                backdrop-filter: blur(10px);
+            }
+            h1 {
+                font-size: 1.5rem;
+                margin-bottom: 2rem;
+                color: #333;
+            }
+            h2 {
+                font-size: 1.25rem;
+                margin-bottom: 2rem;
+                color: #333;
+            }
+            p {
+                font-size: 1.1rem;
+                margin-bottom: 2rem;
+            }
+            .button {
+                display: inline-block;
+                padding: 0.75rem 1.75rem;
+                font-size: 1rem;
+                color: black;
+                background: white;
+                border: none;
+                border-radius: 0.75rem;
+                text-decoration: none;
+                font-weight: bold;
+                transition: all 0.25s ease;
+                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(5px);
+            }
+
+            .button:hover {
+                background: #e0e7ff;
+                transform: scale(1.05);
+            }
+
+            #promote_user_button {
+                margin-bottom: 5rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Moderator Settings</h1>
+            <h2>User Information</h2>
+            {% for user in users %}
+                <p>Name: {{ user.first_name }} | {{ user.username }} | {{ user.email }} | {{ user.user_type }}</p>
+                {% if request.user.user_type == "moderator" and user.user_type != "moderator"%}
+                    <form>
+                        <button type="submit" class="button" id="promote_user_button">Promote User: {{ user.username }}</button>
+                    </form>
+                {% endif %}
+            {% endfor %}
+            <a href="{% url 'index' %}" class="button">Return to Home</a>
+        </main>
+        <div>
+
+        </div>
+    </body>
+</html>

@@ -57,13 +57,29 @@
                 background: #e0e7ff;
                 transform: scale(1.05);
             }
+            a.logout {
+                display: inline-block;
+                margin-top: 1rem;
+                color: #007bff;
+                text-decoration: none;
+                font-weight: 500;
+            }
+
+            a.logout:hover {
+                text-decoration: underline;
+            }
         </style>
     </head>
     <body>
         <main>
             <h1>CS3240 Rideshare App</h1>
             <p>Welcome to our ridesharing app</p>
-            <a href = "{% url 'home' %}" class="button">View Account</a>
+            {% if user.is_authenticated %}
+                <a href = "{% url 'home' %}" class="button">View Account: {{ user.username }}</a>
+                <a href="{% url 'account_logout' %}" class="logout button">Logout</a>
+            {% else %}
+                <a href = "{% url 'home' %}" class="button">Login</a>
+            {% endif %}
         </main>
         <div>
 

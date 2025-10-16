@@ -5,5 +5,6 @@ urlpatterns = [
     path("accounts/", views.home, name="home"), #when we search /accounts/... it will call home in our views file
     path("", views.index, name="index"),  # when we search /accounts/... it will call home in our views file
     path("google-login/", views.home, name="google_login_test"),
+    path("moderator-settings/", views.moderator_settings, name="moderator_settings"), #pulls up moderator control panel
 
 ]
