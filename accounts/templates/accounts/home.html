@@ -77,21 +77,22 @@
   <body>
     <div class="container">
       {% if user.is_authenticated %}
-      <h1>Welcome!</h1>
-      <p>{{ user.first_name }}<br />{{ user.email }}</p>
-      <a href="{% url 'account_logout' %}" class="logout">Logout</a>
+          <h1>Welcome!</h1>
+          <p>{{ user.first_name }}<br />{{ user.email }}</p>
+          <p>Currently logged in as a {{ user.user_type }} user</p>
+          <a href="{% url 'account_logout' %}" class="logout">Logout</a>
       {% else %}
-      <h1>Sign in to Continue</h1>
-      <a href="{% provider_login_url 'google' %}">
-        <div class="google-btn">
-          <img
+          <h1>Sign in to Continue</h1>
+          <a href="{% provider_login_url 'google' %}">
+              <div class="google-btn">
+                  <img
             class="google-icon"
             src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg"
             alt="Google Logo"
-          />
-          <span>Sign in with Google</span>
-        </div>
-      </a>
+                  />
+                  <span>Sign in with Google</span>
+              </div>
+          </a>
       {% endif %}
     </div>
   </body>
