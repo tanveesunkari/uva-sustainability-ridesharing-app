@@ -103,7 +103,7 @@ STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 # Google login
 SITE_ID = 1  
 LOGIN_REDIRECT_URL = "/google-login"
-LOGOUT_REDIRECT_URL = "/google-login"
+LOGOUT_REDIRECT_URL = "/"
 
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
