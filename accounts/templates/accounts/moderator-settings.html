@@ -64,7 +64,7 @@
                 transform: scale(1.05);
             }
 
-            #promote_user_button {
+            #promote_user_button, #demote_user_button {
                 margin-bottom: 5rem;
             }
         </style>
@@ -75,9 +75,15 @@
             <h2>User Information</h2>
             {% for user in users %}
                 <p>Name: {{ user.first_name }} | {{ user.username }} | {{ user.email }} | {{ user.user_type }}</p>
-                {% if request.user.user_type == "moderator" and user.user_type != "moderator"%}
-                    <form>
+                {% if request.user.user_type == "moderator" and user.user_type != "moderator" %}
+                    <form action="{% url "promote_user" user.id %}" method="post">
+                        {% csrf_token %}
                         <button type="submit" class="button" id="promote_user_button">Promote User: {{ user.username }}</button>
+                    </form>
+                {% elif request.user.user_type == "moderator" and user.user_type == "moderator" and user.id != request.user.id %}
+                    <form action="{% url "demote_user" user.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="button" id="demote_user_button">Demote User: {{ user.username }}</button>
                     </form>
                 {% endif %}
             {% endfor %}

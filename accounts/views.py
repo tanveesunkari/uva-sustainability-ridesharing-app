@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.contrib.auth import login, logout, authenticate, get_user_model
+from django.urls import reverse
 
 # Create your views here.
 User = get_user_model()
@@ -20,3 +21,15 @@ def moderator_settings(request):
     user_list = User.objects.all().order_by('first_name')
     context = {"users": user_list}
     return render(request, "accounts/moderator-settings.html", context) #moderator control panel for special functions
+
+def promote_user(request, user_id):
+    user = get_object_or_404(User, id=user_id)
+    user.user_type = "moderator"
+    user.save()
+    return redirect(reverse("moderator_settings"))
+
+def demote_user(request, user_id):
+    user = get_object_or_404(User, id=user_id)
+    user.user_type = "student"
+    user.save()
+    return redirect(reverse("moderator_settings"))
