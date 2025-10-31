@@ -4,5 +4,5 @@ from . import views
 urlpatterns = [
     path('inbox/', views.inbox, name='inbox'),
     path('send/<int:recipient_id>/', views.send_message, name='send_message'),
-    path('users/', views.user_list, name='user_list'),
+    path('users/', views.user_list, name='user_list')
 ]
