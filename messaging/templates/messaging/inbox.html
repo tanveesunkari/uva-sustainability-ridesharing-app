@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your Inbox</title>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background: #f7f9fc;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .container {
+        text-align: center;
+        background: white;
+        padding: 3rem 4rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        width: 550px;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+
+      h2 {
+        font-size: 1.5rem;
+        margin-bottom: 2rem;
+        color: #333;
+      }
+
+      .message {
+        text-align: left;
+        background: #f1f4fb;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .message b {
+        color: #333;
+      }
+
+      .message small {
+        display: block;
+        color: #777;
+        margin-top: 0.3rem;
+      }
+
+      .empty {
+        color: #555;
+        font-style: italic;
+      }
+
+      .button {
+        display: inline-block;
+        padding: 0.75rem 1.75rem;
+        font-size: 1rem;
+        color: black;
+        background: #ffffff;
+        border: none;
+        border-radius: 0.75rem;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.25s ease;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .button:hover {
+        background: #e0e7ff;
+        transform: scale(1.05);
+      }
+
+      a.back {
+        display: inline-block;
+        margin-top: 1.5rem;
+        color: #007bff;
+        text-decoration: none;
+      }
+
+      a.back:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h2>Your Inbox</h2>
+
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="message">
+            <b>From:</b> {{ msg.sender.username }}<br>
+            {{ msg.content }}
+            <small>{{ msg.timestamp }}</small>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty">No messages yet.</p>
+      {% endif %}
+
+      <a href="{% url 'user_list' %}" class="button">Message Users</a>
+      <br />
+      <a href="{% url 'home' %}" class="back">← Back to Account</a>
+    </div>
+  </body>
+</html>

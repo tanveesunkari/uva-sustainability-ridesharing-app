@@ -21,6 +21,7 @@ ALLOWED_HOSTS = ["*"]
 # Application definition
 INSTALLED_APPS = [
     "accounts.apps.AccountsConfig", #added accounts app from the apps.py
+    "messaging", #added messaging app from the apps.py
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",

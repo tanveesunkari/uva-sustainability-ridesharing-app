@@ -103,6 +103,8 @@
           <p>Account type: {{ user.user_type }}</p>
           <a href="{% url 'index' %}" class="button">Return to Home</a>
           <a href="{% url 'account_logout' %}" class="logout button">Logout</a>
+          <a href="{% url 'inbox' %}" class="button">Inbox</a>
+          <a href="{% url 'user_list' %}" class="button">Message Users</a>
           {% if user.user_type == "moderator" %}
               <a href="{% url 'moderator_settings' %}" class="button">Moderator Settings</a>
           {% endif %}

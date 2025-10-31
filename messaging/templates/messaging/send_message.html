@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Send Message</title>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background: #f7f9fc;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .container {
+        text-align: center;
+        background: white;
+        padding: 3rem 4rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        width: 450px;
+      }
+
+      h2 {
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        color: #333;
+      }
+
+      textarea {
+        width: 100%;
+        padding: 0.75rem;
+        font-size: 1rem;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        resize: none;
+        margin-bottom: 1.5rem;
+        font-family: "Inter", sans-serif;
+      }
+
+      .button {
+        display: inline-block;
+        padding: 0.75rem 1.75rem;
+        font-size: 1rem;
+        color: black;
+        background: #ffffff;
+        border: none;
+        border-radius: 0.75rem;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.25s ease;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .button:hover {
+        background: #e0e7ff;
+        transform: scale(1.05);
+      }
+
+      a.back {
+        display: inline-block;
+        margin-top: 1.5rem;
+        color: #007bff;
+        text-decoration: none;
+      }
+
+      a.back:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h2>Send Message to {{ recipient.username }}</h2>
+      <form method="POST">
+        {% csrf_token %}
+        <textarea name="content" rows="5" placeholder="Type your message here..."></textarea>
+        <br />
+        <button type="submit" class="button">Send</button>
+      </form>
+      <a href="{% url 'user_list' %}" class="back">← Back to User List</a>
+    </div>
+  </body>
+</html>
