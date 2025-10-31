@@ -1,9 +1,11 @@
-from django.urls import path #used in the main project urls.py file
+from django.urls import path, include #used in the main project urls.py file
 from . import views #importing our views file from our current directory
+
 
 urlpatterns = [
     path("accounts/", views.home, name="home"), #when we search /accounts/... it will call home in our views file
     path("", views.index, name="index"),  # when we search /accounts/... it will call home in our views file
+    path('messages/', include('messaging.urls')), #added messaging urls
     path("google-login/", views.home, name="google_login_test"),
     path("moderator-settings/", views.moderator_settings, name="moderator_settings"), #pulls up moderator control panel
     path("moderator-settings/promote-user/<int:user_id>", views.promote_user, name="promote_user"),
