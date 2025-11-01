@@ -45,6 +45,16 @@
         color: #333;
       }
 
+      .message a {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .message a:hover {
+        text-decoration: underline;
+      }
+
       .message small {
         display: block;
         color: #777;
@@ -95,7 +105,11 @@
       {% if messages %}
         {% for msg in messages %}
           <div class="message">
-            <b>From:</b> {{ msg.sender.username }}<br>
+            <b>From:</b>
+            <a href="{% url 'conversation_view' msg.sender.username %}">
+              {{ msg.sender.username }}
+            </a>
+            <br />
             {{ msg.content }}
             <small>{{ msg.timestamp }}</small>
           </div>

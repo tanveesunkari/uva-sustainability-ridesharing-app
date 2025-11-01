@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from .models import Message
+from django.db.models import Q
 
 User = get_user_model()
 
@@ -31,3 +32,30 @@ def user_list(request):
     """Display a list of all users (except the logged-in one)."""
     users = User.objects.exclude(id=request.user.id)
     return render(request, 'messaging/user_list.html', {'users': users})
+
+
+@login_required
+def conversation_view(request, username):
+    other_user = get_object_or_404(User, username=username)
+
+    # Get all messages between the two users (both directions)
+    messages = Message.objects.filter(
+        Q(sender=request.user, recipient=other_user) |
+        Q(sender=other_user, recipient=request.user)
+    ).order_by('timestamp')
+
+    # Handle sending a new message in the same thread
+    if request.method == 'POST':
+        content = request.POST.get('content', '').strip()
+        if content:
+            Message.objects.create(
+                sender=request.user,
+                recipient=other_user,
+                content=content
+            )
+        return redirect('conversation_view', username=other_user.username)
+
+    return render(request, 'messaging/conversation.html', {
+        'other_user': other_user,
+        'messages': messages,
+    })
