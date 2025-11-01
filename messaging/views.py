@@ -12,20 +12,29 @@ def inbox(request):
     messages = Message.objects.filter(recipient=request.user).order_by('-timestamp')
     return render(request, 'messaging/inbox.html', {'messages': messages})
 
-
 @login_required
 def send_message(request, recipient_id):
-    """Send a message to another user."""
+    """Send a message to another user or redirect to existing conversation."""
     recipient = get_object_or_404(User, id=recipient_id)
 
+    #Check if there’s already a conversation between these two users
+    existing_messages = Message.objects.filter(
+        Q(sender=request.user, recipient=recipient) |
+        Q(sender=recipient, recipient=request.user)
+    )
+
+    if existing_messages.exists():
+        # Redirect to existing conversation view 
+        return redirect('conversation_view', username=recipient.username)
+
+    #no conversation exists 
     if request.method == 'POST':
         content = request.POST.get('content')
         if content:
             Message.objects.create(sender=request.user, recipient=recipient, content=content)
-        return redirect('inbox')
+            return redirect('conversation_view', username=recipient.username)
 
     return render(request, 'messaging/send_message.html', {'recipient': recipient})
-
 
 @login_required
 def user_list(request):
@@ -38,7 +47,7 @@ def user_list(request):
 def conversation_view(request, username):
     other_user = get_object_or_404(User, username=username)
 
-    # Get all messages between the two users (both directions)
+    # Get all messages between two users 
     messages = Message.objects.filter(
         Q(sender=request.user, recipient=other_user) |
         Q(sender=other_user, recipient=request.user)
