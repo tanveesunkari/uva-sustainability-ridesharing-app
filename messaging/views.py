@@ -2,32 +2,69 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from .models import Message
+from django.db.models import Q
 
 User = get_user_model()
 
-
+@login_required
 def inbox(request):
     """Show all messages received by the logged-in user."""
     messages = Message.objects.filter(recipient=request.user).order_by('-timestamp')
     return render(request, 'messaging/inbox.html', {'messages': messages})
 
-
-
+@login_required
 def send_message(request, recipient_id):
-    """Send a message to another user."""
+    """Send a message to another user or redirect to existing conversation."""
     recipient = get_object_or_404(User, id=recipient_id)
 
+    #Check if there’s already a conversation between these two users
+    existing_messages = Message.objects.filter(
+        Q(sender=request.user, recipient=recipient) |
+        Q(sender=recipient, recipient=request.user)
+    )
+
+    if existing_messages.exists():
+        # Redirect to existing conversation view 
+        return redirect('conversation_view', username=recipient.username)
+
+    #no conversation exists 
     if request.method == 'POST':
         content = request.POST.get('content')
         if content:
             Message.objects.create(sender=request.user, recipient=recipient, content=content)
-        return redirect('inbox')
+            return redirect('conversation_view', username=recipient.username)
 
     return render(request, 'messaging/send_message.html', {'recipient': recipient})
 
-
-
+@login_required
 def user_list(request):
     """Display a list of all users (except the logged-in one)."""
     users = User.objects.exclude(id=request.user.id)
     return render(request, 'messaging/user_list.html', {'users': users})
+
+
+@login_required
+def conversation_view(request, username):
+    other_user = get_object_or_404(User, username=username)
+
+    # Get all messages between two users 
+    messages = Message.objects.filter(
+        Q(sender=request.user, recipient=other_user) |
+        Q(sender=other_user, recipient=request.user)
+    ).order_by('timestamp')
+
+    # Handle sending a new message in the same thread
+    if request.method == 'POST':
+        content = request.POST.get('content', '').strip()
+        if content:
+            Message.objects.create(
+                sender=request.user,
+                recipient=other_user,
+                content=content
+            )
+        return redirect('conversation_view', username=other_user.username)
+
+    return render(request, 'messaging/conversation.html', {
+        'other_user': other_user,
+        'messages': messages,
+    })
