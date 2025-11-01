@@ -1,10 +1,18 @@
 from pathlib import Path
 import os
-import dj_database_url  # ⬅️ new import for Heroku DB
+import dj_database_url  
+import environ
+import os
 from dotenv import load_dotenv
+
+
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+env = environ.Env()
+environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 
 # read .env file
 load_dotenv() #should work regardless of how .env is named
@@ -30,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.sites",
 
+    "storages",
 
     # Google login(allauth)
     "allauth",
@@ -135,3 +144,19 @@ AUTH_USER_MODEL = "accounts.User"
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# ------------------------------
+# AWS S3 Storage Configuration
+# ------------------------------
+
+AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
+AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
+AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME")
+AWS_S3_REGION_NAME = os.getenv("AWS_S3_REGION_NAME", "us-east-1")
+AWS_S3_SIGNATURE_VERSION = "s3v4"
+AWS_S3_FILE_OVERWRITE = False
+AWS_DEFAULT_ACL = None  # Let Django handle permissions
+AWS_QUERYSTRING_AUTH = False  # Makes file URLs cleaner (no temp tokens in URL)
+
+# Use S3 for storing uploaded media files (like user uploads)
+DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
