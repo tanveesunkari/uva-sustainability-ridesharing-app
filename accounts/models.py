@@ -11,5 +11,8 @@ class User(AbstractUser):
 
     user_type = models.CharField(max_length=10, choices=USER_TYPES, default="student")
 
+    profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
+
+
     def __str__(self):
         return self.username
