@@ -92,6 +92,35 @@
           background: #e0e7ff;
           transform: scale(1.05);
       }
+
+      .profile-container {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          margin-bottom: 1.5rem;
+      }
+
+      .profile-pic {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #ddd;
+        box-shadow: 0 0 10px rgba(0,0,0,0.15);
+      }
+      
+      .no-photo {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: #ddd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #555;
+        font-size: 0.9rem;
+        box-shadow: 0 0 10px rgba(0,0,0,0.15);
+      }
     </style>
   </head>
   <body>
