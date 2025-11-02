@@ -10,4 +10,5 @@ urlpatterns = [
     path("moderator-settings/", views.moderator_settings, name="moderator_settings"), #pulls up moderator control panel
     path("moderator-settings/promote-user/<int:user_id>", views.promote_user, name="promote_user"),
     path("moderator-settings/demote-user/<int:user_id>", views.demote_user, name="demote_user"),
+    path('upload-profile-picture/', views.upload_profile_picture, name='upload_profile_picture')
 ]

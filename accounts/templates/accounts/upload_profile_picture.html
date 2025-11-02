@@ -1,0 +1,17 @@
+{% extends 'accounts/base.html' %}  {# or whatever base template you use #}
+
+{% block content %}
+<h2>Upload Profile Picture</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="profile_picture" accept="image/*" required>
+    <button type="submit">Upload</button>
+</form>
+
+{% if user.profile_picture %}
+    <h3>Current Picture:</h3>
+    <img src="{{ user.profile_picture.url }}" alt="Profile Picture" style="width:150px; height:150px; border-radius:50%;">
+{% endif %}
+
+{% endblock %}

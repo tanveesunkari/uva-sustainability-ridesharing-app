@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.contrib.auth import login, logout, authenticate, get_user_model
 from django.urls import reverse
+from django.contrib import messages
 
 # Create your views here.
 User = get_user_model()
@@ -33,3 +34,16 @@ def demote_user(request, user_id):
     user.user_type = "student"
     user.save()
     return redirect(reverse("moderator_settings"))
+
+@login_required
+def upload_profile_picture(request):
+    if request.method == 'POST':
+        profile_picture = request.FILES.get('profile_picture')
+        if profile_picture:
+            request.user.profile_picture = profile_picture
+            request.user.save()
+            messages.success(request, "Profile picture uploaded successfully!")
+            return redirect('home')  # or wherever you want to redirect
+        else:
+            messages.error(request, "No file selected.")
+    return render(request, 'accounts/upload_profile_picture.html')

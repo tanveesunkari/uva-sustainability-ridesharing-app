@@ -5,14 +5,16 @@ import environ
 import os
 from dotenv import load_dotenv
 
-
-
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-env = environ.Env()
-environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
+DEBUG = os.environ.get("DEBUG", "True") == "True"
+
+if DEBUG:
+    from dotenv import load_dotenv
+    load_dotenv()
+    env = environ.Env()
+    environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 
 # read .env file
 load_dotenv() #should work regardless of how .env is named
