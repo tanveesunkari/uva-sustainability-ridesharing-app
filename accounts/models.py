@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from multiselectfield import MultiSelectField
 
 
 # Create your models here.
@@ -9,10 +10,22 @@ class User(AbstractUser):
         ("moderator", "Moderator"),
     ]
 
+    SUSTAINABILITY_INTERESTS = [
+        ("carpooling", "Carpooling"),
+        ("electric vehicles", "Electric vehicles"),
+        ("carbon footprint", "Carbon footprint" ),
+        ("public transit", "Public transit"),
+        ("recycling", "Recycling"),
+        #more can be added if needed here
+    ]
+
     user_type = models.CharField(max_length=10, choices=USER_TYPES, default="student")
 
     profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
 
+    user_bio = models.TextField(blank=True, null=True, default="No bio")
+
+    user_interests = MultiSelectField(choices=SUSTAINABILITY_INTERESTS, blank=True, null=True, default="No sustainability interests")
 
     def __str__(self):
         return self.username

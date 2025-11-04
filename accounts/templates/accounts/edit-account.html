@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Edit Account</title>
+</head>
+<body>
+    <h1>Edit Account</h1>
+    <form id="edit_form" method="post" novalidate>
+        {% csrf_token %}
+
+        <div>
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+        </div>
+        <div>
+            <label for="{{ form.user_bio.id_for_label }}">User bio</label>
+            {{ form.user_bio }}
+        </div>
+        <fieldset>
+            <legend>Sustainability interests</legend>
+            {{ form.user_interests }}
+        </fieldset>
+
+        <div>
+            <button type="submit">Save changes</button>
+        </div>
+    </form>
+</body>
+</html>

@@ -5,6 +5,8 @@ from django.contrib.auth import login, logout, authenticate, get_user_model
 from django.urls import reverse
 from django.contrib import messages
 
+from .forms import EditAccountForm
+
 # Create your views here.
 User = get_user_model()
 
@@ -17,6 +19,17 @@ def test(request):
 def index(request):
     return render(request, "accounts/index.html") #main page when opening app
 
+def edit_account(request):
+    if request.method == "POST":
+        form = EditAccountForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Account updated successfully")
+            return redirect("home")
+    else:
+        form = EditAccountForm(instance=request.user)
+
+    return render(request, "accounts/edit-account.html", {"form": form})
 def moderator_settings(request):
     # creating a list of users for the moderator view
     user_list = User.objects.all().order_by('first_name')

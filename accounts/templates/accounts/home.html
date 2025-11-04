@@ -128,8 +128,15 @@
       {% if user.is_authenticated %}
           <h1>Welcome!</h1>
           <p>Name: {{ user.first_name }}</p>
+          <p>Username: {{ user.username }}</p>
           <p>Email: {{ user.email }}</p>
           <p>Account type: {{ user.user_type }}</p>
+          <p>Bio: {{ user.user_bio }}</p>
+          <p>Sustainability interests:
+            {% for value in user.user_interests %}
+                {{ value }}{% if not loop.last %}, {% endif %}
+            {% endfor %}
+          </p>
           {% if user.profile_picture %}
               <img src="{{ user.profile_picture.url }}" alt="Profile Picture"
                   style="width: 100px; height: 100px; border-radius: 50%; margin-bottom: 1rem; object-fit: cover;">
@@ -138,13 +145,13 @@
                 No Photo
               </div>
           {% endif %}
-
-<a href="{% url 'upload_profile_picture' %}" class="button">Upload Profile Picture</a>
+          <a href="{% url 'upload_profile_picture' %}" class="button">Upload Profile Picture</a>
 
           <a href="{% url 'index' %}" class="button">Return to Home</a>
           <a href="{% url 'account_logout' %}" class="logout button">Logout</a>
           <a href="{% url 'inbox' %}" class="button">Inbox</a>
           <a href="{% url 'user_list' %}" class="button">Message Users</a>
+          <a href="{% url 'edit_account' %}" class="button">Edit Account</a>
           {% if user.user_type == "moderator" %}
               <a href="{% url 'moderator_settings' %}" class="button">Moderator Settings</a>
           {% endif %}
