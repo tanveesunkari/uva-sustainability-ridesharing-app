@@ -19,6 +19,7 @@ def test(request):
 def index(request):
     return render(request, "accounts/index.html") #main page when opening app
 
+@login_required
 def edit_account(request):
     if request.method == "POST":
         form = EditAccountForm(request.POST, instance=request.user)
