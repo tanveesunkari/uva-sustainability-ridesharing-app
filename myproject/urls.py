@@ -22,4 +22,5 @@ urlpatterns = [
     path("", include("accounts.urls")), #for testing currently
     path("accounts/", include("allauth.urls")), # Social login
     path("messaging/", include("messaging.urls")),
+    path("ridesharing/", include("ridesharing.urls")),
 ]

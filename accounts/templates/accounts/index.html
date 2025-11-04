@@ -79,9 +79,9 @@
                 <h1>CS3240 Ridesharing App</h1>
             </div>
             <div class="bar-center">
-                <a class="button">Create Ride</a>
-                <a class="button">Request Ride</a>
-                <a class="button">Messages</a>
+                <a href="{% url "create_ride" %}" class="button">Create Ride</a>
+                <a href="{% url "request_ride" %}" class="button">Request Ride</a>
+                <a href="{% url "inbox" %}" class="button">Messages</a>
             </div>
             <div class="bar-right">
                 <a href={% url 'home' %}>
