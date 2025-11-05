@@ -99,12 +99,16 @@
         {% endif %}
         <main>
             {% if user.is_authenticated %}
-                <a href = "{% url 'home' %}" class="button">View Account: {{ user.username }}</a>
+                <h2>Created Rides</h2>
+                {% for ride in rides %}
+                    <p>{{ ride }}</p>
+                {% endfor %}
+                <h2>Ride requests</h2>
                 <a href="{% url 'account_logout' %}" class="logout button">Logout</a>
             {% else %}
                 <div id="login-div">
                     <h1>CS3240 Ridesharing App</h1>
-                    <p>Please login to continue</p>
+                    <p>Please log in to continue</p>
                     <a href = "{% url 'home' %}" id="login-button">Login</a>
                 </div>
             {% endif %}
