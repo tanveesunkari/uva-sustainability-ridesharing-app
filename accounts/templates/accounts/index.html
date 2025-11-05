@@ -104,6 +104,9 @@
                     <p>{{ ride }}</p>
                 {% endfor %}
                 <h2>Ride requests</h2>
+                {% for request in requests %}
+                    <p>{{ request }}</p>
+                {% endfor %}
                 <a href="{% url 'account_logout' %}" class="logout button">Logout</a>
             {% else %}
                 <div id="login-div">

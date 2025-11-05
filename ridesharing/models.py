@@ -3,13 +3,25 @@ from django.db import models
 
 # Create your models here.
 class Ride(models.Model):
-    starting_location = models.CharField(max_length=200, blank=False, null=False) #False values are saying that this field is required
-    ending_location = models.CharField(max_length=200, blank=False, null=False)
-    departure_time = models.DateTimeField(blank=False, null=False)
-    description = models.TextField(blank=True, null=False) #description can be blank but not null
-    creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='ride_creator', db_index=True)
+    starting_location_ride = models.CharField(max_length=200, blank=False, null=False) #False values are saying that this field is required
+    ending_location_ride = models.CharField(max_length=200, blank=False, null=False)
+    departure_time_ride = models.DateTimeField(blank=False, null=False)
+    description_ride = models.TextField(blank=True, null=False) #description can be blank but not null
+    creator_ride = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_rides',related_query_name='created_ride', db_index=True)
     #add any other attributes needed for a ride here
 
     def __str__(self):
-        creator_name = self.creator.username if self.creator else "N/A"
-        return "Driver: " + creator_name + " | " + self.starting_location + " -> " + self.ending_location + " | " + self.departure_time.strftime("%m/%d/%Y %H:%M")
+        creator_name = self.creator_ride.username if self.creator_ride else "N/A"
+        return "Driver: " + creator_name + " | " + self.starting_location_ride + " -> " + self.ending_location_ride + " | " + self.departure_time_ride.strftime("%m/%d/%Y %H:%M")
+
+class RideRequest(models.Model):
+    starting_location_request = models.CharField(max_length=200, blank=False, null=False) #False values are saying that this field is required
+    ending_location_request = models.CharField(max_length=200, blank=False, null=False)
+    departure_time_request = models.DateTimeField(blank=False, null=False)
+    description_request = models.TextField(blank=True, null=False) #description can be blank but not null
+    creator_request = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_rides_requests',related_query_name='created_ride_request', db_index=True)
+    #add any other attributes needed for a ride here
+
+    def __str__(self):
+        creator_name = self.creator_request.username if self.creator_request else "N/A"
+        return "Requested by " + creator_name + " | " + self.starting_location_request + " -> " + self.ending_location_request + " | " + self.departure_time_request.strftime("%m/%d/%Y %H:%M")

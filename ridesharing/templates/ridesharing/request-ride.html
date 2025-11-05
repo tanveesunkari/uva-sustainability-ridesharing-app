@@ -1,10 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Request Ride</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Request Ride</title>
 </head>
 <body>
-    <h1>Request Ride Screen</h1>
+    <h1>Request Ride</h1>
+    <form id="request_ride_form" method="post" novalidate>
+        {% csrf_token %}
+
+        <div>
+            <label for="{{ form.starting_location_request.id_for_label }}">Departure location</label>
+            {{ form.starting_location_request }}
+        </div>
+        <div>
+            <label for="{{ form.ending_location_request.id_for_label }}">Destination</label>
+            {{ form.ending_location_request }}
+        </div>
+        <div>
+            <label for="{{ form.departure_time_request.id_for_label }}">Departure time</label>
+            {{ form.departure_time_request }}
+        </div>
+        <div>
+            <label for="{{ form.description_request.id_for_label }}">Brief ride description</label>
+            {{ form.description_request }}
+        </div>
+        <div>
+            <button type="submit">Request ride</button>
+        </div>
+    </form>
 </body>
 </html>

@@ -12,20 +12,20 @@
         {% csrf_token %}
 
         <div>
-            <label for="{{ form.starting_location.id_for_label }}">Departure location</label>
-            {{ form.starting_location }}
+            <label for="{{ form.starting_location_ride.id_for_label }}">Departure location</label>
+            {{ form.starting_location_ride }}
         </div>
         <div>
-            <label for="{{ form.ending_location.id_for_label }}">Destination</label>
-            {{ form.ending_location }}
+            <label for="{{ form.ending_location_ride.id_for_label }}">Destination</label>
+            {{ form.ending_location_ride }}
         </div>
         <div>
-            <label for="{{ form.departure_time.id_for_label }}">Departure time</label>
-            {{ form.departure_time }}
+            <label for="{{ form.departure_time_ride.id_for_label }}">Departure time</label>
+            {{ form.departure_time_ride }}
         </div>
         <div>
-            <label for="{{ form.description.id_for_label }}">Brief ride description</label>
-            {{ form.description }}
+            <label for="{{ form.description_ride.id_for_label }}">Brief ride description</label>
+            {{ form.description_ride }}
         </div>
         <div>
             <button type="submit">Create ride</button>

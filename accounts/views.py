@@ -5,7 +5,7 @@ from django.contrib.auth import login, logout, authenticate, get_user_model
 from django.urls import reverse
 from django.contrib import messages
 
-from ridesharing.models import Ride
+from ridesharing.models import Ride, RideRequest
 from .forms import EditAccountForm
 
 # Create your views here.
@@ -18,8 +18,9 @@ def test(request):
     return render(request, 'accounts/login.html') #just for testing
 
 def index(request):
-    ride_list = Ride.objects.all().order_by("departure_time")
-    context = {"rides": ride_list}
+    ride_list = Ride.objects.all().order_by("departure_time_ride")
+    request_list = RideRequest.objects.all().order_by("departure_time_request")
+    context = {"rides": ride_list, "requests": request_list}
     return render(request, "accounts/index.html", context) #main page when opening app
 
 @login_required
