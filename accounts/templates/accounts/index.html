@@ -17,7 +17,7 @@
             .top-nav {
                 position: sticky;
                 top: 0;
-                height: 64px;
+                height: 80px;
                 display: flex;
                 align-items: center;
                 padding: 12px;
@@ -36,11 +36,16 @@
 
             .bar-center {
                 justify-content: center;
+                font-size: 20px;
             }
 
             .bar-right {
                 margin-left: auto;
                 justify-content: flex-end;
+                flex-direction: column;
+            }
+            .bar-right p {
+                font-size: 12px;
             }
 
             .button {
@@ -70,6 +75,30 @@
                 box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
                 backdrop-filter: blur(5px);
             }
+
+            /* using flex box for main content section (for now) */
+            .container {
+                display: flex;
+                justify-content: center;
+                width: 100%;
+            }
+
+            .side {
+                width: 17%;
+            }
+
+            #main-content {
+                width: 66%;
+                background: red;
+                color: white;
+            }
+
+            .ride-item {
+                background: black;
+                color: white;
+                margin: 5px;
+                padding: 5px;
+            }
         </style>
     </head>
     <body>
@@ -94,19 +123,30 @@
                         </div>
                     {% endif %}
                 </a>
+                <p>View Account</p>
             </div>
         </header>
         {% endif %}
         <main>
             {% if user.is_authenticated %}
-                <h2>Created Rides</h2>
-                {% for ride in rides %}
-                    <p>{{ ride }}</p>
-                {% endfor %}
-                <h2>Ride requests</h2>
-                {% for request in requests %}
-                    <p>{{ request }}</p>
-                {% endfor %}
+                <div class="container">
+                    <div class="side"></div>
+                    <div id="main-content">
+                        <h2>Created Rides</h2>
+                        {% for ride in rides %}
+                            <div class="ride-item">
+                                <p>{{ ride }}</p>
+                            </div>
+                        {% endfor %}
+                        <h2>Ride requests</h2>
+                        {% for request in requests %}
+                            <div class="ride-item">
+                                <p>{{ request }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="side"></div>
+                </div>
                 <a href="{% url 'account_logout' %}" class="logout button">Logout</a>
             {% else %}
                 <div id="login-div">
