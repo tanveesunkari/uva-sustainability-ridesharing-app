@@ -8,3 +8,8 @@ class EditAccountForm(forms.ModelForm):
         widgets = {
             "user_interests": forms.CheckboxSelectMultiple(),
         }
+
+class DeleteAccountForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ()

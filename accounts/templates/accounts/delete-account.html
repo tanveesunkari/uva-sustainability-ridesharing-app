@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete Account</title>
+</head>
+<body>
+    <form id="delete-form" method="POST">
+        {% csrf_token %}
+
+        <div>
+            <button type="submit">DELETE ACCOUNT</button>
+        </div>
+    </form>
+</body>
+</html>

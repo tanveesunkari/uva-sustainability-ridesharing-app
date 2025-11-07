@@ -93,6 +93,11 @@
           transform: scale(1.05);
       }
 
+      #delete_button {
+          background: darkred;
+          color: white;
+      }
+
       .profile-container {
           display: flex;
           justify-content: center;
@@ -152,6 +157,7 @@
           <a href="{% url 'inbox' %}" class="button">Inbox</a>
           <a href="{% url 'user_list' %}" class="button">Message Users</a>
           <a href="{% url 'edit_account' %}" class="button">Edit Account</a>
+          <a href="{% url 'delete_account' %}" class="button" id="delete_button">Delete Account</a>
           {% if user.user_type == "moderator" %}
               <a href="{% url 'moderator_settings' %}" class="button">Moderator Settings</a>
           {% endif %}

@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.contrib import messages
 
 from ridesharing.models import Ride, RideRequest
-from .forms import EditAccountForm
+from .forms import EditAccountForm, DeleteAccountForm
 
 # Create your views here.
 User = get_user_model()
@@ -35,6 +35,30 @@ def edit_account(request):
         form = EditAccountForm(instance=request.user)
 
     return render(request, "accounts/edit-account.html", {"form": form})
+
+@login_required
+def delete_account(request):
+    if request.method == "POST":
+        form = DeleteAccountForm(request.POST, instance=request.user)
+        #SHOULD PROBABLY ADD A CHECK TO ENSURE THE CORRECT ACCOUNT IS BEING DELETED
+            #COULD BE THE CASE SOMEONE COULD ACCESS PAGE W/O BEING THE INTENDED USER
+        if form.is_valid():
+            user = request.user
+            logout(request)
+
+            rides = Ride.objects.filter(creator_ride=user) #get all rides this user created
+            for ride in rides:
+                ride.delete()
+            ride_requests = RideRequest.objects.filter(creator_request=user) #get all rides requests this user created
+            for ride_request in ride_requests:
+                ride_request.delete()
+
+            user.delete() #delete account of user who pressed button
+            return redirect("index")
+    else:
+        form = DeleteAccountForm(instance=request.user)
+    return render(request, "accounts/delete-account.html", {"form": form})
+
 def moderator_settings(request):
     # creating a list of users for the moderator view
     user_list = User.objects.all().order_by('first_name')
