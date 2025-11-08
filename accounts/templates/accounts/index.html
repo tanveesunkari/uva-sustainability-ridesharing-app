@@ -21,13 +21,16 @@
                 display: flex;
                 align-items: center;
                 padding: 12px;
-                box-shadow: 0 0 10px rgba(0,0,0,0.75);
+                box-shadow: 0 0 25px rgba(0,0,0,0.75);
                 z-index: 10;
+                background: white;
             }
 
             .bar-left, .bar-center, .bar-right, .button {
                 display: flex;
                 align-items: center;
+                text-decoration: None;
+                color: black;
             }
 
             .bar-left {
@@ -42,6 +45,11 @@
             .bar-center .button {
                 padding-left: 2rem;
                 padding-right: 2rem;
+                transition: all 0.25s ease;
+                font-weight: bold;
+            }
+            .bar-center .button:hover {
+                transform: scale(1.025);
             }
 
             .bar-right {
@@ -117,7 +125,6 @@
                 background: black;
                 border: none;
                 border-radius: 0.75rem;
-                text-decoration: none;
                 text-align: center;
                 font-weight: bold;
                 transition: all 0.25s ease;
