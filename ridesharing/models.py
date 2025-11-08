@@ -15,6 +15,9 @@ class Ride(models.Model):
     ride_image = models.ImageField(upload_to="ride_images/", blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    #drivers can accept default 3 passengers unless they indicate they want more
+    capacity = models.PositiveIntegerField(default=3)
+
     def __str__(self):
         creator_name = self.creator_ride.username if self.creator_ride else "N/A"
         return "Driver: " + creator_name + " | " + self.starting_location_ride + " -> " + self.ending_location_ride + " | " + self.departure_time_ride.strftime("%m/%d/%Y %H:%M")
@@ -30,3 +33,26 @@ class RideRequest(models.Model):
     def __str__(self):
         creator_name = self.creator_request.username if self.creator_request else "N/A"
         return "Requested by " + creator_name + " | " + self.starting_location_request + " -> " + self.ending_location_request + " | " + self.departure_time_request.strftime("%m/%d/%Y %H:%M")
+
+
+
+    #passengers and drivers:
+class RidePassenger(models.Model):
+    ride = models.ForeignKey(Ride, on_delete=models.CASCADE, related_name='passengers')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    status = models.CharField(
+        max_length=200,
+        choices=[
+            ("pending", "Pending"),
+            ("accepted", "Accepted"),
+            ("rejected", "Rejected"),
+            ("failed", "Failed"),
+            ("cancelled", "Cancelled"),
+        ],
+        default="pending",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("ride", "user")
