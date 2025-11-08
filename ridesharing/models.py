@@ -10,6 +10,11 @@ class Ride(models.Model):
     creator_ride = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_rides',related_query_name='created_ride', db_index=True)
     #add any other attributes needed for a ride here
 
+
+    #for picture uploads:
+    ride_image = models.ImageField(upload_to="ride_images/", blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
     def __str__(self):
         creator_name = self.creator_ride.username if self.creator_ride else "N/A"
         return "Driver: " + creator_name + " | " + self.starting_location_ride + " -> " + self.ending_location_ride + " | " + self.departure_time_ride.strftime("%m/%d/%Y %H:%M")

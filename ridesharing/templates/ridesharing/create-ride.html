@@ -8,7 +8,8 @@
 </head>
 <body>
     <h1>Create Ride</h1>
-    <form id="create_ride_form" method="post" novalidate>
+
+    <form id="create_ride_form" method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
 
         <div>
@@ -27,6 +28,12 @@
             <label for="{{ form.description_ride.id_for_label }}">Brief ride description</label>
             {{ form.description_ride }}
         </div>
+
+        <div>
+            <label for="{{ form.ride_image.id_for_label }}">Upload ride photo</label>
+            {{ form.ride_image }}
+        </div>
+
         <div>
             <button type="submit">Create ride</button>
         </div>

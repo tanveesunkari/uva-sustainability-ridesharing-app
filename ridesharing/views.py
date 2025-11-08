@@ -8,7 +8,7 @@ from ridesharing.forms import CreateRideForm, RequestRideForm
 @login_required
 def create_ride(request):
     if request.method == "POST":
-        form = CreateRideForm(request.POST)
+        form = CreateRideForm(request.POST, request.FILES) #added request.FILES here
         if form.is_valid():
             ride = form.save(commit=False)
             ride.creator_ride = request.user

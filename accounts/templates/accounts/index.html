@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -183,6 +184,11 @@
                                         <p><span class="bold-text">{{ ride.creator_ride.username }}</span></p>
                                     </div>
                                     <p><span class="bold-text">Offering Ride</span></p>
+                                    {% if ride.ride_image %}
+                                        <img src="{{ ride.ride_image.url }}" alt="Ride image" style="max-width: 200px;">
+                                    {% else %}
+                                        <p>No Image Uploaded</p>
+                                    {% endif %}
                                 </div>
                                 <p><span class="bold-text">From:</span> {{ ride.starting_location_ride }}</p>
                                 <p><span class="bold-text">To:</span> {{ ride.ending_location_ride }}</p>

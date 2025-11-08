@@ -4,7 +4,7 @@ from .models import *
 class CreateRideForm(forms.ModelForm):
     class Meta:
         model = Ride
-        fields = ("starting_location_ride", "ending_location_ride", "departure_time_ride", "description_ride")
+        fields = ("starting_location_ride", "ending_location_ride", "departure_time_ride", "description_ride", "ride_image")
         widgets = {
             "departure_time_ride": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%d/%m/%Y %H:%M"),
         }
