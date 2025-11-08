@@ -76,11 +76,15 @@
                 backdrop-filter: blur(5px);
             }
 
-            /* using flex box for main content section (for now) */
             .container {
                 display: flex;
                 justify-content: center;
                 width: 100%;
+            }
+
+            .flex-div {
+                display: flex;
+                justify-content: space-between;
             }
 
             .side {
@@ -89,15 +93,28 @@
 
             #main-content {
                 width: 66%;
-                background: red;
-                color: white;
             }
 
             .ride-item {
-                background: black;
-                color: white;
                 margin: 5px;
-                padding: 5px;
+                padding: 1rem 2rem;
+                border: 1px solid dimgrey;
+                border-radius: 16px;
+            }
+            .ride-item:hover {
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            }
+
+            .ride-item p {
+                padding: 2px;
+            }
+
+            #ride_description {
+                margin-top: 6px;
+            }
+
+            .bold-text {
+                font-weight: bold;
             }
         </style>
     </head>
@@ -131,23 +148,54 @@
             {% if user.is_authenticated %}
                 <div class="container">
                     <div class="side"></div>
-                    <div id="main-content">
+                        <div id="main-content">
                         <h2>Created Rides</h2>
                         {% for ride in rides %}
                             <div class="ride-item">
-                                <p>{{ ride }}</p>
+                                <div class="flex-div">
+                                    <div style="display: flex; gap: 1rem;">
+                                        {% if ride.creator_ride.profile_picture %}
+                                            <img src="{{ ride.creator_ride.profile_picture.url }}" alt="Profile Picture" style="width: 64px; height: 64px; border-radius: 50%; margin-bottom: 1rem; object-fit: cover;">
+                                        {% else %}
+                                            <div style="width: 64px; height: 64px; border-radius: 50%; background: #ddd; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #555;">
+                                                No Photo
+                                            </div>
+                                        {% endif %}
+                                        <p><span class="bold-text">{{ ride.creator_ride.username }}</span></p>
+                                    </div>
+                                    <p><span class="bold-text">Offering Ride</span></p>
+                                </div>
+                                <p><span class="bold-text">From:</span> {{ ride.starting_location_ride }}</p>
+                                <p><span class="bold-text">To:</span> {{ ride.ending_location_ride }}</p>
+                                <p><span class="bold-text">Date:</span> {{ ride.departure_time_ride|date:"M d g:i a" }}</p>
+                                <p id="ride_description">{{ ride.description_ride }}</p>
                             </div>
                         {% endfor %}
                         <h2>Ride requests</h2>
                         {% for request in requests %}
                             <div class="ride-item">
-                                <p>{{ request }}</p>
-                            </div>
+                                <div class="flex-div">
+                                    <div style="display: flex; gap: 1rem;">
+                                        {% if request.creator_request.profile_picture %}
+                                            <img src="{{ request.creator_request.profile_picture.url }}" alt="Profile Picture" style="width: 64px; height: 64px; border-radius: 50%; margin-bottom: 1rem; object-fit: cover;">
+                                        {% else %}
+                                            <div style="width: 64px; height: 64px; border-radius: 50%; background: #ddd; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #555;">
+                                                No Photo
+                                            </div>
+                                        {% endif %}
+                                        <p><span class="bold-text">{{ request.creator_request.username }}</span></p>
+                                    </div>
+                                    <p><span class="bold-text">Requesting Ride</span></p>
+                                </div>
+                                <p><span class="bold-text">From:</span> {{ request.starting_location_request }}</p>
+                                <p><span class="bold-text">To:</span> {{ request.ending_location_request }}</p>
+                                <p><span class="bold-text">Date:</span> {{ request.departure_time_request|date:"M d g:i a" }}</p>
+                                <p id="ride_description">{{ request.description_request }}</p>
                         {% endfor %}
-                    </div>
+                            </div>
+                        </div>
                     <div class="side"></div>
                 </div>
-                <a href="{% url 'account_logout' %}" class="logout button">Logout</a>
             {% else %}
                 <div id="login-div">
                     <h1>CS3240 Ridesharing App</h1>
