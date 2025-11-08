@@ -39,6 +39,11 @@
                 font-size: 20px;
             }
 
+            .bar-center .button {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+
             .bar-right {
                 margin-left: auto;
                 justify-content: flex-end;
@@ -46,11 +51,6 @@
             }
             .bar-right p {
                 font-size: 12px;
-            }
-
-            .button {
-                padding-left: 2rem;
-                padding-right: 2rem;
             }
 
             #login-div {
@@ -102,11 +102,30 @@
                 border-radius: 16px;
             }
             .ride-item:hover {
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
             }
 
             .ride-item p {
                 padding: 2px;
+            }
+
+            .ride-item .button {
+                display: inline-block;
+                width: 100%;
+                font-size: 1rem;
+                color: white;
+                background: black;
+                border: none;
+                border-radius: 0.75rem;
+                text-decoration: none;
+                text-align: center;
+                font-weight: bold;
+                transition: all 0.25s ease;
+                backdrop-filter: blur(5px);
+            }
+            .ride-item .button:hover {
+                box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
+                transform: scale(1.025);
             }
 
             #ride_description {
@@ -169,6 +188,9 @@
                                 <p><span class="bold-text">To:</span> {{ ride.ending_location_ride }}</p>
                                 <p><span class="bold-text">Date:</span> {{ ride.departure_time_ride|date:"M d g:i a" }}</p>
                                 <p id="ride_description">{{ ride.description_ride }}</p>
+                            {% if ride.creator_ride.id != user.id %}
+                                <a href="{% url 'send_message' ride.creator_ride.id %}" class="button">Message driver</a>
+                            {% endif %}
                             </div>
                         {% endfor %}
                         <h2>Ride requests</h2>
@@ -191,8 +213,11 @@
                                 <p><span class="bold-text">To:</span> {{ request.ending_location_request }}</p>
                                 <p><span class="bold-text">Date:</span> {{ request.departure_time_request|date:"M d g:i a" }}</p>
                                 <p id="ride_description">{{ request.description_request }}</p>
-                        {% endfor %}
+                            {% if request.creator_request.id != user.id %}
+                                <a href="{% url 'send_message' request.creator_request.id %}" class="button">Message passenger</a>
+                            {% endif %}
                             </div>
+                        {% endfor %}
                         </div>
                     <div class="side"></div>
                 </div>
