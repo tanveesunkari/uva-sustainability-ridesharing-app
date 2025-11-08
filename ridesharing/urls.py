@@ -4,4 +4,7 @@ from . import views
 urlpatterns = [
     path("create-ride/", views.create_ride, name="create_ride"),
     path("request-ride", views.request_ride, name="request_ride"),
+    path("join/<int:ride_id>/", views.join_ride, name="join_ride"),
+    path("my-rides/", views.my_rides, name="my_rides"),
+
 ]

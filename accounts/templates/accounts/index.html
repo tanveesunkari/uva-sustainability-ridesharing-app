@@ -148,6 +148,7 @@
                 <a href="{% url "create_ride" %}" class="button">Create Ride</a>
                 <a href="{% url "request_ride" %}" class="button">Request Ride</a>
                 <a href="{% url "inbox" %}" class="button">Messages</a>
+                <a href="{% url 'my_rides' %}" class="button">My Rides</a>
             </div>
             <div class="bar-right">
                 <a href={% url 'home' %}>
@@ -196,6 +197,9 @@
                                 <p id="ride_description">{{ ride.description_ride }}</p>
                             {% if ride.creator_ride.id != user.id %}
                                 <a href="{% url 'send_message' ride.creator_ride.id %}" class="button">Message driver</a>
+
+                                <a href="{% url 'join_ride' ride.id %}" class="button">I want this ride</a>
+
                             {% endif %}
                             </div>
                         {% endfor %}

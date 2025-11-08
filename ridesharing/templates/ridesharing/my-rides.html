@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Rides</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 2rem auto; }
+        h1, h2 { margin-bottom: 0.5rem; }
+        .ride-box {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            background: #eee;
+        }
+    </style>
+</head>
+<body>
+    <h1>My Rides</h1>
+
+    <h2>Rides I created</h2>
+    {% for ride in created_rides %}
+        <div class="ride-box">
+            <strong>{{ ride.starting_location_ride }} → {{ ride.ending_location_ride }}</strong><br>
+            Date: {{ ride.departure_time_ride|date:"M d, Y g:i a" }}<br>
+            {{ ride.description_ride }}
+        </div>
+    {% empty %}
+        <p>You haven’t created any rides yet.</p>
+    {% endfor %}
+
+    <h2>Rides I joined</h2>
+    {% for rp in joined_rides %}
+        <div class="ride-box">
+            <strong>{{ rp.ride.starting_location_ride }} → {{ rp.ride.ending_location_ride }}</strong><br>
+            Date: {{ rp.ride.departure_time_ride|date:"M d, Y g:i a" }}<br>
+            Status:
+            <span class="status-pill">
+                {{ rp.status }}
+            </span>
+        </div>
+    {% empty %}
+        <p>You haven’t joined any rides yet.</p>
+    {% endfor %}
+
+    <p><a href="{% url 'index' %}">← Back to home</a></p>
+</body>
+</html>
