@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up</title>
+</head>
+<body>
+    <h1>Sign Up</h1>
+    <form id="signup_form" method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div>
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+        </div>
+        <div>
+            <label for="{{ form.profile_picture_id_for_label }}">Profile Picture</label>
+            {{ form.profile_picture }}
+        </div>
+        <div>
+            <label for="{{ form.user_bio.id_for_label }}">User bio</label>
+            {{ form.user_bio }}
+        </div>
+        <fieldset>
+            <legend>Sustainability interests</legend>
+            {{ form.user_interests }}
+        </fieldset>
+
+        <div>
+            <button type="submit">Submit changes</button>
+        </div>
+    </form>
+</body>
+</html>

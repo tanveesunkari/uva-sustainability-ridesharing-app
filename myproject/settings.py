@@ -142,6 +142,8 @@ SOCIALACCOUNT_AUTO_SIGNUP = True
 SOCIALACCOUNT_LOGIN_ON_GET = True
 ACCOUNT_LOGOUT_ON_GET = True
 
+ACCOUNT_SIGNUP_REDIRECT_URL = "/setup/"
+
 AUTH_USER_MODEL = "accounts.User"
 
 # Default primary key field type

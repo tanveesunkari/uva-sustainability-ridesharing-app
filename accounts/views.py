@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.contrib import messages
 
 from ridesharing.models import Ride, RideRequest
-from .forms import EditAccountForm, DeleteAccountForm
+from .forms import EditAccountForm, DeleteAccountForm, AccountSetupForm
 
 # Create your views here.
 User = get_user_model()
@@ -35,6 +35,18 @@ def edit_account(request):
         form = EditAccountForm(instance=request.user)
 
     return render(request, "accounts/edit-account.html", {"form": form})
+
+def setup(request):
+    if request.method == "POST":
+        form = AccountSetupForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            request.user.save()
+            return redirect("home")
+    else:
+        form = AccountSetupForm(instance=request.user)
+
+    return render(request, "accounts/setup.html", {"form": form})
 
 @login_required
 def delete_account(request):

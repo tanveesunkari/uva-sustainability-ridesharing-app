@@ -8,6 +8,7 @@ urlpatterns = [
     path('messages/', include('messaging.urls')), #added messaging urls
     path("google-login/", views.home, name="google_login_test"),
     path("edit-account/", views.edit_account, name="edit_account"),
+    path("setup/", views.setup, name="setup"),
     path("delete-account/", views.delete_account, name="delete_account"),
     path("moderator-settings/", views.moderator_settings, name="moderator_settings"), #pulls up moderator control panel
     path("moderator-settings/promote-user/<int:user_id>", views.promote_user, name="promote_user"),
