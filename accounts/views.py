@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.contrib import messages
 
 from ridesharing.models import Ride, RideRequest
+from .models import Profile
 from .forms import EditAccountForm, DeleteAccountForm, AccountSetupForm
 
 # Create your views here.
@@ -20,8 +21,26 @@ def test(request):
 def index(request):
     ride_list = Ride.objects.all().order_by("departure_time_ride")
     request_list = RideRequest.objects.all().order_by("departure_time_request")
-    context = {"rides": ride_list, "requests": request_list}
+
+    bg_color = "#ffffff"
+    if hasattr(request.user, 'profile'):
+        bg_color = request.user.profile.background_color
+
+    context = {"rides": ride_list, "requests": request_list, "bg_color": bg_color}
     return render(request, "accounts/index.html", context) #main page when opening app
+
+#for users to change background color <-- customizability
+
+@login_required
+def change_bg_color(request):
+    if request.method == "POST":
+        color = request.POST.get("bg_color", "#ffffff")
+
+        profile, _ = Profile.objects.get_or_create(user=request.user)
+        profile.background_color = color
+        profile.save()
+        return redirect("index")
+
 
 @login_required
 def edit_account(request):

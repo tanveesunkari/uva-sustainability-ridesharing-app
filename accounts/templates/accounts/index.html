@@ -15,6 +15,10 @@
                 font-family: "Helvetic Neue", Helvetica, Arial, sans-serif;
             }
 
+            body {
+            background-color: #c19884; /* <-- we can change this to other colors :pp */
+            }
+
             .top-nav {
                 position: sticky;
                 top: 0;
@@ -24,14 +28,14 @@
                 padding: 12px;
                 box-shadow: 0 0 25px rgba(0,0,0,0.75);
                 z-index: 10;
-                background: white;
+                background: #222;
             }
 
             .bar-left, .bar-center, .bar-right, .button {
                 display: flex;
                 align-items: center;
                 text-decoration: None;
-                color: black;
+                color: white;
             }
 
             .bar-left {
@@ -105,6 +109,7 @@
             }
 
             .ride-item {
+                background-color: #fff3ea;
                 margin: 5px;
                 padding: 1rem 2rem;
                 border: 1px solid dimgrey;
@@ -145,7 +150,7 @@
             }
         </style>
     </head>
-    <body>
+    <body style="background-color: {{ bg_color }};">
         {% if user.is_authenticated %}
         <header class="top-nav">
             <div class="bar-left">
@@ -171,6 +176,17 @@
                 <p>View Account</p>
             </div>
         </header>
+
+            <div style="margin: 1rem;">
+                <form method="POST" action="{% url 'change_bg_color' %}">
+                    {% csrf_token %}
+                    <label for="bg_color"><b>Choose Background:</b></label>
+                    <input type="color" name="bg_color" id="bg_color" value="{{ bg_color }}">
+                    <button type="submit">Save</button>
+                </form>
+            </div>
+
+
         {% endif %}
         <main>
             {% if user.is_authenticated %}
@@ -193,7 +209,7 @@
                                     </div>
                                     <p><span class="bold-text">Offering Ride</span></p>
                                     {% if ride.ride_image %}
-                                        <img src="{{ ride.ride_image.url }}" alt="Ride image" style="max-width: 200px;">
+                                        <img src="{{ ride.ride_image.url }}" alt="Ride image" style="max-width: 300px;">
                                     {% else %}
                                         <p>No Image Uploaded</p>
                                     {% endif %}
