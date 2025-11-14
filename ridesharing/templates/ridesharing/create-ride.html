@@ -5,43 +5,116 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Create Ride</title>
+    <style>
+        body {
+          font-family: "Helvetic Neue", Helvetica, Arial, sans-serif;
+          background: #f7f9fc;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+          margin: 0;
+      }
+
+      .container {
+          text-align: center;
+          background: white;
+          padding: 3rem 4rem;
+          border-radius: 16px;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+      }
+
+      h1 {
+          font-size: 2rem;
+          margin: 0;
+          color: #333;
+          text-align: center;
+      }
+
+      form div {
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
+          margin: 0.5rem;
+      }
+
+      input,
+      textarea,
+      select {
+          font-family: inherit;
+          padding: 0.5rem 1rem;
+          border: 1px solid black;
+          border-radius: 10px;
+          background: #f2f4fc;
+          transition: 0.25s ease;
+      }
+      input:focus,
+      textarea:focus,
+      select:focus {
+          background: #fff;
+      }
+
+      button {
+          margin-top: 0.5rem;
+          padding: 1rem;
+          width: 100%;
+          border: none;
+          border-radius: 10px;
+          background: #adbeff;
+          cursor: pointer;
+          transition: 0.25s ease;
+          font-size: 1.5rem;
+      }
+      button:hover {
+          transform: scale(1.025);
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+      button:active {
+          transform: scale(1);
+      }
+    </style>
 </head>
 <body>
-    <h1>Create Ride</h1>
+    <div class="container">
+        <h1>Create Ride</h1>
 
-    <form id="create_ride_form" method="post" enctype="multipart/form-data" novalidate>
-        {% csrf_token %}
+        <form id="create_ride_form" method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
 
-        <div>
-            <label for="{{ form.starting_location_ride.id_for_label }}">Departure location</label>
-            {{ form.starting_location_ride }}
-        </div>
-        <div>
-            <label for="{{ form.ending_location_ride.id_for_label }}">Destination</label>
-            {{ form.ending_location_ride }}
-        </div>
-        <div>
-            <label for="{{ form.departure_time_ride.id_for_label }}">Departure time</label>
-            {{ form.departure_time_ride }}
-        </div>
-        <div>
-            <label for="{{ form.description_ride.id_for_label }}">Brief ride description</label>
-            {{ form.description_ride }}
-        </div>
+            <div>
+                <label for="{{ form.starting_location_ride.id_for_label }}">Departure location</label>
+                {{ form.starting_location_ride }}
+            </div>
+            <div>
+                <label for="{{ form.ending_location_ride.id_for_label }}">Destination</label>
+                {{ form.ending_location_ride }}
+            </div>
+            <div>
+                <label for="{{ form.departure_time_ride.id_for_label }}">Departure time</label>
+                {{ form.departure_time_ride }}
+            </div>
+            <div>
+                <label for="{{ form.description_ride.id_for_label }}">Brief ride description</label>
+                {{ form.description_ride }}
+            </div>
 
-        <div>
-            <label for="{{ form.ride_image.id_for_label }}">Upload ride photo</label>
-            {{ form.ride_image }}
-        </div>
+            <div>
+                <label for="{{ form.ride_image.id_for_label }}">Upload ride photo</label>
+                {{ form.ride_image }}
+            </div>
 
-        <div>
-            <label for="{{ form.capacity.id_for_label }}">Passenger capacity</label>
-            {{ form.capacity }}
-        </div>
+            <div>
+                <label for="{{ form.capacity.id_for_label }}">Passenger capacity</label>
+                {{ form.capacity }}
+            </div>
 
-        <div>
-            <button type="submit">Create ride</button>
-        </div>
-    </form>
+            <div>
+                <button type="submit">Create Ride</button>
+            </div>
+        </form>
+    </div>
 </body>
 </html>
