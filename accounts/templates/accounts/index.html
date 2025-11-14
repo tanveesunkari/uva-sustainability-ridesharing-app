@@ -17,7 +17,7 @@
             }
 
             body {
-            background-color: #c19884; /* <-- we can change this to other colors :pp */
+                background-color: #c19884; /* default, overridden by bg_color */
             }
 
             .top-nav {
@@ -137,6 +137,8 @@
                 font-weight: bold;
                 transition: all 0.25s ease;
                 backdrop-filter: blur(5px);
+                cursor: pointer;
+                justify-content: center;
             }
             .ride-item .button:hover {
                 box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
@@ -187,6 +189,46 @@
                 width: 18px;
                 height: 18px;
             }
+
+            /* ===== Modal styles ===== */
+
+            .modal-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.4);
+                display: none;
+                justify-content: center;
+                align-items: center;
+                z-index: 50;
+            }
+
+            .modal {
+                background: white;
+                padding: 1.5rem 2rem;
+                border-radius: 12px;
+                min-width: 280px;
+                max-width: 480px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            }
+
+            .modal-header {
+                font-weight: bold;
+                margin-bottom: 0.75rem;
+            }
+
+            .modal-actions {
+                margin-top: 1rem;
+                display: flex;
+                gap: 0.5rem;
+                justify-content: flex-end;
+            }
+
+            .modal-button {
+                padding: 0.5rem 1rem;
+                border-radius: 0.5rem;
+                border: none;
+                cursor: pointer;
+            }
         </style>
     </head>
     <body style="background-color: {{ bg_color }};">
@@ -216,22 +258,21 @@
             </div>
         </header>
 
-            <div style="margin: 1rem;">
-                <form method="POST" action="{% url 'change_bg_color' %}">
-                    {% csrf_token %}
-                    <label for="bg_color"><b>Choose Background:</b></label>
-                    <input type="color" name="bg_color" id="bg_color" value="{{ bg_color }}">
-                    <button type="submit">Save</button>
-                </form>
-            </div>
-
+        <div style="margin: 1rem;">
+            <form method="POST" action="{% url 'change_bg_color' %}">
+                {% csrf_token %}
+                <label for="bg_color"><b>Choose Background:</b></label>
+                <input type="color" name="bg_color" id="bg_color" value="{{ bg_color }}">
+                <button type="submit">Save</button>
+            </form>
+        </div>
 
         {% endif %}
         <main>
             {% if user.is_authenticated %}
                 <div class="container">
                     <div class="side"></div>
-                        <div id="main-content">
+                    <div id="main-content">
                         <h2>Created Rides</h2>
                         {% for ride in rides %}
                             <div class="ride-item">
@@ -257,14 +298,77 @@
                                 <p><span class="bold-text">To:</span> {{ ride.ending_location_ride }}</p>
                                 <p><span class="bold-text">Date:</span> {{ ride.departure_time_ride|date:"M d g:i a" }}</p>
                                 <p id="ride_description">{{ ride.description_ride }}</p>
-                            {% if ride.creator_ride.id != user.id %}
-                                <a href="{% url 'send_message' ride.creator_ride.id %}" class="button">Message driver</a>
 
-                                <a href="{% url 'join_ride' ride.id %}" class="button">I want this ride</a>
+                                {% if ride.creator_ride.id == user.id %}
+                                    <!-- 내가 만든 ride: Edit / Delete -->
+                                    <button type="button"
+                                            class="button"
+                                            onclick="openModal('edit-ride-{{ ride.id }}')">
+                                        Edit
+                                    </button>
+                                    <button type="button"
+                                            class="button"
+                                            onclick="openModal('delete-ride-{{ ride.id }}')">
+                                        Delete
+                                    </button>
 
-                            {% endif %}
+                                    <!-- Edit Ride Modal -->
+                                    <div id="edit-ride-{{ ride.id }}" class="modal-overlay">
+                                        <div class="modal">
+                                            <div class="modal-header">Edit Ride</div>
+                                            <form method="POST" action="{% url 'edit_ride' ride.id %}">
+                                                {% csrf_token %}
+                                                <!-- 예시로 description만 수정 -->
+                                                <label for="ride_description_{{ ride.id }}">Description</label>
+                                                <textarea id="ride_description_{{ ride.id }}"
+                                                          name="description_ride"
+                                                          rows="4"
+                                                          style="width: 100%;">{{ ride.description_ride }}</textarea>
+
+                                                <div class="modal-actions">
+                                                    <button type="button"
+                                                            class="modal-button"
+                                                            onclick="closeModal('edit-ride-{{ ride.id }}')">
+                                                        Cancel
+                                                    </button>
+                                                    <button type="submit"
+                                                            class="modal-button">
+                                                        Save
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <!-- Delete Ride Modal -->
+                                    <div id="delete-ride-{{ ride.id }}" class="modal-overlay">
+                                        <div class="modal">
+                                            <div class="modal-header">Delete Ride</div>
+                                            <p>Are you sure you want to delete this ride?</p>
+                                            <div class="modal-actions">
+                                                <button type="button"
+                                                        class="modal-button"
+                                                        onclick="closeModal('delete-ride-{{ ride.id }}')">
+                                                    Cancel
+                                                </button>
+                                                <form method="POST" action="{% url 'delete_ride' ride.id %}">
+                                                    {% csrf_token %}
+                                                    <button type="submit"
+                                                            class="modal-button">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <!-- 남이 만든 ride일 때 -->
+                                    <a href="{% url 'send_message' ride.creator_ride.id %}" class="button">Message driver</a>
+                                    <a href="{% url 'join_ride' ride.id %}" class="button">I want this ride</a>
+                                {% endif %}
                             </div>
                         {% endfor %}
+
                         <h2>Ride requests</h2>
                         {% for request in requests %}
                             <div class="ride-item">
@@ -285,12 +389,75 @@
                                 <p><span class="bold-text">To:</span> {{ request.ending_location_request }}</p>
                                 <p><span class="bold-text">Date:</span> {{ request.departure_time_request|date:"M d g:i a" }}</p>
                                 <p id="ride_description">{{ request.description_request }}</p>
-                            {% if request.creator_request.id != user.id %}
-                                <a href="{% url 'send_message' request.creator_request.id %}" class="button">Message passenger</a>
-                            {% endif %}
+
+                                {% if request.creator_request.id == user.id %}
+                                    <!-- 내가 만든 요청: Edit / Delete -->
+                                    <button type="button"
+                                            class="button"
+                                            onclick="openModal('edit-request-{{ request.id }}')">
+                                        Edit
+                                    </button>
+                                    <button type="button"
+                                            class="button"
+                                            onclick="openModal('delete-request-{{ request.id }}')">
+                                        Delete
+                                    </button>
+
+                                    <!-- Edit Request Modal -->
+                                    <div id="edit-request-{{ request.id }}" class="modal-overlay">
+                                        <div class="modal">
+                                            <div class="modal-header">Edit Request</div>
+                                            <form method="POST" action="{% url 'edit_request' request.id %}">
+                                                {% csrf_token %}
+                                                <label for="request_description_{{ request.id }}">Description</label>
+                                                <textarea id="request_description_{{ request.id }}"
+                                                          name="description_request"
+                                                          rows="4"
+                                                          style="width: 100%;">{{ request.description_request }}</textarea>
+
+                                                <div class="modal-actions">
+                                                    <button type="button"
+                                                            class="modal-button"
+                                                            onclick="closeModal('edit-request-{{ request.id }}')">
+                                                        Cancel
+                                                    </button>
+                                                    <button type="submit"
+                                                            class="modal-button">
+                                                        Save
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <!-- Delete Request Modal -->
+                                    <div id="delete-request-{{ request.id }}" class="modal-overlay">
+                                        <div class="modal">
+                                            <div class="modal-header">Delete Request</div>
+                                            <p>Are you sure you want to delete this ride request?</p>
+                                            <div class="modal-actions">
+                                                <button type="button"
+                                                        class="modal-button"
+                                                        onclick="closeModal('delete-request-{{ request.id }}')">
+                                                    Cancel
+                                                </button>
+                                                <form method="POST" action="{% url 'delete_request' request.id %}">
+                                                    {% csrf_token %}
+                                                    <button type="submit"
+                                                            class="modal-button">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <!-- 남이 만든 요청일 때 -->
+                                    <a href="{% url 'send_message' request.creator_request.id %}" class="button">Message passenger</a>
+                                {% endif %}
                             </div>
                         {% endfor %}
-                        </div>
+                    </div>
                     <div class="side"></div>
                 </div>
             {% else %}
@@ -305,10 +472,26 @@
                             alt="Google Logo"
                             />
                             <span>Sign in with Google</span>
-                          </div>
+                        </div>
                     </a>
                 </div>
             {% endif %}
         </main>
+
+        <script>
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.style.display = "flex";
+                }
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.style.display = "none";
+                }
+            }
+        </script>
     </body>
 </html>

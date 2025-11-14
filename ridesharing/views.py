@@ -1,10 +1,18 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
+from .models import Ride, RideRequest
 
 from .models import Ride, RidePassenger
 
 from ridesharing.forms import CreateRideForm, RequestRideForm
 
+
+
+def redirect_back(request, fallback_name="index"):
+    referer = request.META.get("HTTP_REFERER")
+    if referer:
+        return redirect(referer)
+    return redirect(fallback_name) 
 
 # Create your views here.
 @login_required
@@ -54,6 +62,58 @@ def join_ride(request, ride_id):
         RidePassenger.objects.get_or_create(ride=ride, user=request.user, defaults={"status": "pending"})
         return redirect("my_rides") #function name
     return render(request, "ridesharing/join_ride.html", {"ride": ride})
+
+@login_required
+def edit_ride(request, pk):
+    ride = get_object_or_404(Ride, pk=pk)
+    if ride.creator_ride != request.user:
+        return redirect_back(request)
+
+    if request.method == "POST":
+        ride.description_ride = request.POST.get("description_ride")
+        ride.save()
+
+    return redirect_back(request)
+
+@login_required
+def delete_ride(request, pk):
+    ride = get_object_or_404(Ride, pk=pk)
+
+    if ride.creator_ride != request.user:
+        return redirect_back(request)
+
+    if request.method == "POST":
+        ride.delete()
+
+    return redirect_back(request)
+
+@login_required
+def edit_request(request, pk):
+    req = get_object_or_404(RideRequest, pk=pk)
+
+    if req.creator_request != request.user:
+        return redirect_back(request)
+
+    if request.method == "POST":
+        req.description_request = request.POST.get("description_request")
+        req.save()
+
+    return redirect_back(request)
+
+
+@login_required
+def delete_request(request, pk):
+    req = get_object_or_404(RideRequest, pk=pk)
+
+    if req.creator_request != request.user:
+        return redirect_back(request)
+
+    if request.method == "POST":
+        req.delete()
+
+    return redirect_back(request)
+
+
 
 
 
