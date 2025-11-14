@@ -12,8 +12,9 @@ from .forms import EditAccountForm, DeleteAccountForm, AccountSetupForm
 # Create your views here.
 User = get_user_model()
 
-def home(request):
-    return render(request, "accounts/home.html") #this function will print this once called by views.urls.py
+def home(request, pk):
+    user = get_object_or_404(User, id=pk)
+    return render(request, "accounts/home.html", {"user": user}) #this function will print this once called by views.urls.py
 
 def test(request):
     return render(request, 'accounts/login.html') #just for testing
@@ -49,7 +50,7 @@ def edit_account(request):
         if form.is_valid():
             form.save()
             messages.success(request, "Account updated successfully")
-            return redirect("home")
+            return redirect("home", pk=request.user.pk)
     else:
         form = EditAccountForm(instance=request.user)
 
@@ -61,7 +62,7 @@ def setup(request):
         if form.is_valid():
             form.save()
             request.user.save()
-            return redirect("home")
+            return redirect("home", pk=request.user.pk)
     else:
         form = AccountSetupForm(instance=request.user)
 
@@ -116,7 +117,7 @@ def upload_profile_picture(request):
             request.user.profile_picture = profile_picture
             request.user.save()
             messages.success(request, "Profile picture uploaded successfully!")
-            return redirect('home')  # or wherever you want to redirect
+            return redirect("home", pk=request.user.pk)  # or wherever you want to redirect
         else:
             messages.error(request, "No file selected.")
     return render(request, 'accounts/upload_profile_picture.html')

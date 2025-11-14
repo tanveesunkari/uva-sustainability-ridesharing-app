@@ -7,58 +7,62 @@
     <title>Google Login</title>
     <style>
       body {
-        font-family: "Inter", sans-serif;
-        background: #f7f9fc;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        margin: 0;
+          font-family: "Inter", sans-serif;
+          background: #f7f9fc;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+          margin: 0;
       }
 
       .container {
-        text-align: center;
-        background: white;
-        padding: 3rem 4rem;
-        border-radius: 16px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+          text-align: center;
+          background: white;
+          padding: 3rem 4rem;
+          border-radius: 16px;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
       }
 
       h1 {
-        font-size: 1.5rem;
-        margin-bottom: 2rem;
-        color: #333;
+          font-size: 1.5rem;
+          margin-bottom: 2rem;
+          color: #333;
       }
 
       .google-btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        background-color: #ffffff;
-        border: 1px solid #dadce0;
-        border-radius: 6px;
-        padding: 10px 16px;
-        cursor: pointer;
-        font-size: 14px;
-        font-weight: 500;
-        color: #3c4043;
-        transition: all 0.2s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          background-color: #ffffff;
+          border: 1px solid #dadce0;
+          border-radius: 6px;
+          padding: 10px 16px;
+          cursor: pointer;
+          font-size: 14px;
+          font-weight: 500;
+          color: #3c4043;
+          transition: all 0.2s ease;
       }
 
       .google-btn:hover {
-        background-color: #f7f8f8;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+          background-color: #f7f8f8;
+          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
       }
 
       .google-icon {
-        width: 18px;
-        height: 18px;
+          width: 18px;
+          height: 18px;
       }
 
       p {
-        font-size: 16px;
-        color: #444;
+          font-size: 16px;
+          color: #444;
+          margin: 0.5rem;
       }
 
       a.logout {
@@ -74,18 +78,18 @@
       }
 
       .button {
-            display: inline-block;
-            padding: 0.75rem 1.75rem;
-            font-size: 1rem;
-            color: black;
-            background: white;
-            border: none;
-            border-radius: 0.75rem;
-            text-decoration: none;
-            font-weight: bold;
-            transition: all 0.25s ease;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(5px);
+          display: inline-block;
+          padding: 0.75rem 1.75rem;
+          font-size: 1rem;
+          color: black;
+          background: white;
+          border: none;
+          border-radius: 0.75rem;
+          text-decoration: none;
+          font-weight: bold;
+          transition: all 0.25s ease;
+          box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+          backdrop-filter: blur(5px);
       }
 
       .button:hover {
@@ -96,6 +100,10 @@
       #delete_button {
           background: darkred;
           color: white;
+      }
+
+      #profile-actions-div {
+          padding-bottom: 1rem;
       }
 
       .profile-container {
@@ -130,50 +138,41 @@
   </head>
   <body>
     <div class="container">
-      {% if user.is_authenticated %}
-          <h1>Welcome!</h1>
-          <p>Name: {{ user.first_name }}</p>
-          <p>Username: {{ user.username }}</p>
-          <p>Email: {{ user.email }}</p>
-          <p>Account type: {{ user.user_type }}</p>
-          <p>Bio: {{ user.user_bio }}</p>
-          <p>Sustainability interests:
+        <h1>{{ user.username }} account page</h1>
+        <p>Name: {{ user.first_name }}</p>
+        <p>Username: {{ user.username }}</p>
+        {% if request.user.id == user.id %}
+            <p>Email: {{ user.email }}</p>
+            <p>Account type: {{ user.user_type }}</p>
+        {% endif %}
+        <p>Bio: {{ user.user_bio }}</p>
+        <p>Sustainability interests:
             {% for value in user.user_interests %}
                 {{ value }}{% if not loop.last %}, {% endif %}
             {% endfor %}
-          </p>
-          {% if user.profile_picture %}
-              <img src="{{ user.profile_picture.url }}" alt="Profile Picture"
-                  style="width: 100px; height: 100px; border-radius: 50%; margin-bottom: 1rem; object-fit: cover;">
-          {% else %}
-              <div style="width: 100px; height: 100px; border-radius: 50%; background: #ddd; margin: 0 auto 1rem auto; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #555;">
+        </p>
+        {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" alt="Profile Picture"
+                 style="width: 100px; height: 100px; border-radius: 50%; margin-bottom: 1rem; object-fit: cover;">
+        {% else %}
+            <div style="width: 100px; height: 100px; border-radius: 50%; background: #ddd; margin: 0 auto 1rem auto; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #555;">
                 No Photo
-              </div>
-          {% endif %}
-          <a href="{% url 'upload_profile_picture' %}" class="button">Upload Profile Picture</a>
-
-          <a href="{% url 'index' %}" class="button">Return to Home</a>
-          <a href="{% url 'account_logout' %}" class="logout button">Logout</a>
-          <a href="{% url 'inbox' %}" class="button">Inbox</a>
-          <a href="{% url 'user_list' %}" class="button">Message Users</a>
-          <a href="{% url 'edit_account' %}" class="button">Edit Account</a>
-          <a href="{% url 'delete_account' %}" class="button" id="delete_button">Delete Account</a>
-          {% if user.user_type == "moderator" %}
-              <a href="{% url 'moderator_settings' %}" class="button">Moderator Settings</a>
-          {% endif %}
-      {% else %}
-          <h1>Sign in to Continue</h1>
-          <a href="{% provider_login_url 'google' %}">
-              <div class="google-btn">
-                  <img
-            class="google-icon"
-            src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg"
-            alt="Google Logo"
-                  />
-                  <span>Sign in with Google</span>
-              </div>
-          </a>
-      {% endif %}
+            </div>
+        {% endif %}
+        {% if request.user.id == user.id %}
+            <div id="profile-actions-div">
+                <a href="{% url 'upload_profile_picture' %}" class="button">Upload Profile Picture</a>
+                <a href="{% url 'account_logout' %}" class="logout button">Logout</a>
+                <a href="{% url 'inbox' %}" class="button">Inbox</a>
+                <a href="{% url 'user_list' %}" class="button">Message Users</a>
+                <a href="{% url 'edit_account' %}" class="button">Edit Account</a>
+                <a href="{% url 'delete_account' %}" class="button" id="delete_button">Delete Account</a>
+                {% if user.user_type == "moderator" %}
+                    <a href="{% url 'moderator_settings' %}" class="button">Moderator Settings</a>
+                {% endif %}
+            </div>
+        {% endif %}
+        <a href="{% url 'index' %}" class="button">Return to Home</a>
     </div>
   </body>
 </html>

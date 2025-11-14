@@ -120,7 +120,7 @@
 
       <a href="{% url 'user_list' %}" class="button">Message Users</a>
       <br />
-      <a href="{% url 'home' %}" class="back">← Back to Account</a>
+      <a href="{% url 'home' pk=user.id %}" class="back">← Back to Account</a>
     </div>
   </body>
 </html>

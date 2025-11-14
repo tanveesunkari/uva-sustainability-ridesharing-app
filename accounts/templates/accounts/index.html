@@ -1,3 +1,4 @@
+{% load socialaccount %}
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -127,6 +128,7 @@
                 display: inline-block;
                 width: 100%;
                 font-size: 1rem;
+                margin: 0.1rem;
                 color: white;
                 background: black;
                 border: none;
@@ -148,6 +150,43 @@
             .bold-text {
                 font-weight: bold;
             }
+
+            .profile-link {
+                text-decoration: none;
+                color: black;
+                height: min-content;
+                transition: 0.05s ease;
+            }
+            .profile-link:hover {
+                transform: scale(1.075);
+                text-decoration: underline;
+            }
+
+            .google-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                background-color: #ffffff;
+                border: 1px solid #dadce0;
+                border-radius: 6px;
+                padding: 10px 16px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 500;
+                color: #3c4043;
+                transition: all 0.2s ease;
+            }
+
+            .google-btn:hover {
+                background-color: #f7f8f8;
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+            }
+
+            .google-icon {
+                width: 18px;
+                height: 18px;
+            }
         </style>
     </head>
     <body style="background-color: {{ bg_color }};">
@@ -163,7 +202,7 @@
                 <a href="{% url 'my_rides' %}" class="button">My Rides</a>
             </div>
             <div class="bar-right">
-                <a href={% url 'home' %}>
+                <a href={% url 'home' pk=user.id %}>
                     {% if user.profile_picture %}
                         <img src="{{ user.profile_picture.url }}" alt="Profile Picture"
                         style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover;">
@@ -205,7 +244,7 @@
                                                 No Photo
                                             </div>
                                         {% endif %}
-                                        <p><span class="bold-text">{{ ride.creator_ride.username }}</span></p>
+                                        <a href="{% url "home" pk=ride.creator_ride.id %}" class="profile-link bold-text">{{ ride.creator_ride.username }}</a>
                                     </div>
                                     <p><span class="bold-text">Offering Ride</span></p>
                                     {% if ride.ride_image %}
@@ -238,7 +277,7 @@
                                                 No Photo
                                             </div>
                                         {% endif %}
-                                        <p><span class="bold-text">{{ request.creator_request.username }}</span></p>
+                                        <a href="{% url "home" pk=ride.creator_ride.id %}"><span class="bold-text">{{ request.creator_request.username }}</span></a>
                                     </div>
                                     <p><span class="bold-text">Requesting Ride</span></p>
                                 </div>
@@ -258,7 +297,16 @@
                 <div id="login-div">
                     <h1>CS3240 Ridesharing App</h1>
                     <p>Please log in to continue</p>
-                    <a href = "{% url 'home' %}" id="login-button">Login</a>
+                    <a href="{% provider_login_url 'google' %}">
+                        <div class="google-btn">
+                            <img
+                            class="google-icon"
+                            src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg"
+                            alt="Google Logo"
+                            />
+                            <span>Sign in with Google</span>
+                          </div>
+                    </a>
                 </div>
             {% endif %}
         </main>
