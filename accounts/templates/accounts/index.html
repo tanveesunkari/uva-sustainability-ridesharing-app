@@ -277,7 +277,7 @@
                                                 No Photo
                                             </div>
                                         {% endif %}
-                                        <a href="{% url "home" pk=ride.creator_ride.id %}"><span class="bold-text">{{ request.creator_request.username }}</span></a>
+                                        <a href="{% url "home" pk=request.creator_request.id %}" class="profile-link bold-text">{{ request.creator_request.username }}</a>
                                     </div>
                                     <p><span class="bold-text">Requesting Ride</span></p>
                                 </div>
