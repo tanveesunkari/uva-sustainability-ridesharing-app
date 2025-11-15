@@ -69,10 +69,27 @@ def edit_ride(request, pk):
     if ride.creator_ride != request.user:
         return redirect_back(request)
 
-    if request.method == "POST":
-        ride.description_ride = request.POST.get("description_ride")
-        ride.save()
+    if request.method == 'POST':
+        ride.starting_location_ride = request.POST.get(
+            'starting_location_ride', ride.starting_location_ride
+        )
+        ride.ending_location_ride = request.POST.get(
+            'ending_location_ride', ride.ending_location_ride
+        )
+        ride.description_ride = request.POST.get(
+            'description_ride', ride.description_ride
+        )
+        ride.capacity = request.POST.get('capacity', ride.capacity)
 
+        ride.departure_time_ride = request.POST.get(
+            'departure_time_ride', ride.departure_time_ride
+        )
+
+        new_image = request.FILES.get('ride_image')
+        if new_image:
+            ride.ride_image = new_image   
+
+        ride.save()
     return redirect_back(request)
 
 @login_required

@@ -1,497 +1,1077 @@
-{% load socialaccount %}
-{% load static %}
+{% load socialaccount %} {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta http-equiv="X-UA-Compatible" content="ie=edge">
-        <title>CS3240 Ridesharing App</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>CS3240 Ridesharing App</title>
 
-        <style>
-            *{
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
-                font-family: "Helvetic Neue", Helvetica, Arial, sans-serif;
-            }
+    <style>
+      :root {
+        --bg: #f4f5fb;
+        --nav-bg: #020617;
+        --nav-border: rgba(15, 23, 42, 0.7);
+        --card-bg: #ffffff;
+        --card-border: #e5e7eb;
+        --accent-soft: #fff7ed;
+        --accent-border: #fed7aa;
+        --text-main: #111827;
+        --text-muted: #6b7280;
+        --green: #15803d;
+        --blue: #0ea5e9;
+        --danger: #dc2626;
+      }
 
-            body {
-                background-color: #c19884; /* default, overridden by bg_color */
-            }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          "Helvetica Neue", Arial, sans-serif;
+      }
 
-            .top-nav {
-                position: sticky;
-                top: 0;
-                height: 80px;
-                display: flex;
-                align-items: center;
-                padding: 12px;
-                box-shadow: 0 0 25px rgba(0,0,0,0.75);
-                z-index: 10;
-                background: #222;
-            }
+      body {
+        min-height: 100vh;
+        background-color: var(--bg);
+        color: var(--text-main);
+      }
 
-            .bar-left, .bar-center, .bar-right, .button {
-                display: flex;
-                align-items: center;
-                text-decoration: None;
-                color: white;
-            }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
 
-            .bar-left {
-                justify-content: flex-start;
-            }
+      .hidden {
+        display: none !important;
+      }
 
-            .bar-center {
-                justify-content: center;
-                font-size: 20px;
-            }
+      /* ===== Top nav ===== */
 
-            .bar-center .button {
-                padding-left: 2rem;
-                padding-right: 2rem;
-                transition: all 0.25s ease;
-                font-weight: bold;
-            }
-            .bar-center .button:hover {
-                transform: scale(1.025);
-            }
+      .top-nav {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        border-bottom: 1px solid var(--nav-border);
+        background: rgba(2, 6, 23, 0.95);
+        backdrop-filter: blur(12px);
+      }
 
-            .bar-right {
-                margin-left: auto;
-                justify-content: flex-end;
-                flex-direction: column;
-            }
-            .bar-right p {
-                font-size: 12px;
-            }
+      .top-nav-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 0.75rem 1rem;
+      }
 
-            #login-div {
-                background: #f7f9fc;
-                text-align: center;
-                padding: 3rem 4rem;
-                border-radius: 16px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            }
+      .top-nav-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: #f9fafb;
+      }
 
-            #login-button {
-                display: inline-block;
-                padding: 0.75rem 1.75rem;
-                font-size: 1rem;
-                color: black;
-                background: white;
-                border: none;
-                border-radius: 0.75rem;
-                text-decoration: none;
-                font-weight: bold;
-                transition: all 0.25s ease;
-                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
-                backdrop-filter: blur(5px);
-            }
+      .top-nav-links {
+        display: none;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.85rem;
+        color: #e5e7eb;
+      }
 
-            .container {
-                display: flex;
-                justify-content: center;
-                width: 100%;
-            }
+      .nav-link {
+        padding: 0.35rem 0.8rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        font-weight: 500;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+      }
 
-            .flex-div {
-                display: flex;
-                justify-content: space-between;
-            }
+      .nav-link:hover {
+        background: #0f172a;
+        color: #ffffff;
+        border-color: rgba(148, 163, 184, 0.7);
+      }
 
-            .side {
-                width: 17%;
-            }
+      @media (min-width: 640px) {
+        .top-nav-links {
+          display: flex;
+        }
+      }
 
-            #main-content {
-                width: 66%;
-            }
+      .top-nav-right {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
 
-            .ride-item {
-                background-color: #fff3ea;
-                margin: 5px;
-                padding: 1rem 2rem;
-                border: 1px solid dimgrey;
-                border-radius: 16px;
-            }
-            .ride-item:hover {
-                box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
-            }
+      .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        background: #020617;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #e5e7eb;
+        font-size: 0.7rem;
+      }
 
-            .ride-item p {
-                padding: 2px;
-            }
+      .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
 
-            .ride-item .button {
-                display: inline-block;
-                width: 100%;
-                font-size: 1rem;
-                margin: 0.1rem;
-                color: white;
-                background: black;
-                border: none;
-                border-radius: 0.75rem;
-                text-align: center;
-                font-weight: bold;
-                transition: all 0.25s ease;
-                backdrop-filter: blur(5px);
-                cursor: pointer;
-                justify-content: center;
-            }
-            .ride-item .button:hover {
-                box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
-                transform: scale(1.025);
-            }
+      .view-account {
+        display: none;
+        font-size: 0.7rem;
+        color: rgba(229, 231, 235, 0.85);
+      }
 
-            #ride_description {
-                margin-top: 6px;
-            }
+      @media (min-width: 640px) {
+        .view-account {
+          display: block;
+        }
+      }
 
-            .bold-text {
-                font-weight: bold;
-            }
+      /* ===== Layout ===== */
 
-            .profile-link {
-                text-decoration: none;
-                color: black;
-                height: min-content;
-                transition: 0.05s ease;
-            }
-            .profile-link:hover {
-                transform: scale(1.075);
-                text-decoration: underline;
-            }
+      .page-shell {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 2rem 1rem 3rem 1rem;
+      }
 
-            .google-btn {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 10px;
-                background-color: #ffffff;
-                border: 1px solid #dadce0;
-                border-radius: 6px;
-                padding: 10px 16px;
-                cursor: pointer;
-                font-size: 14px;
-                font-weight: 500;
-                color: #3c4043;
-                transition: all 0.2s ease;
-            }
+      .bg-picker-row {
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.85rem;
+      }
 
-            .google-btn:hover {
-                background-color: #f7f8f8;
-                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-            }
+      .bg-picker-form {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.8rem;
+        border-radius: 999px;
+        border: 1px solid #e5e7eb;
+        background: #ffffff;
+        box-shadow: 0 4px 10px rgba(148, 163, 184, 0.25);
+      }
 
-            .google-icon {
-                width: 18px;
-                height: 18px;
-            }
+      .bg-picker-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #4b5563;
+      }
 
-            /* ===== Modal styles ===== */
+      .bg-color-input {
+        width: 42px;
+        height: 26px;
+        border-radius: 6px;
+        border: 1px solid #e5e7eb;
+        padding: 0;
+        background: transparent;
+        cursor: pointer;
+      }
 
-            .modal-overlay {
-                position: fixed;
-                inset: 0;
-                background: rgba(0, 0, 0, 0.4);
-                display: none;
-                justify-content: center;
-                align-items: center;
-                z-index: 50;
-            }
+      .bg-picker-button {
+        font-size: 0.7rem;
+        font-weight: 500;
+        border-radius: 999px;
+        border: none;
+        padding: 0.3rem 0.9rem;
+        background: #020617;
+        color: #ffffff;
+        cursor: pointer;
+        transition: background 0.18s ease;
+      }
 
-            .modal {
-                background: white;
-                padding: 1.5rem 2rem;
-                border-radius: 12px;
-                min-width: 280px;
-                max-width: 480px;
-                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            }
+      .bg-picker-button:hover {
+        background: #111827;
+      }
 
-            .modal-header {
-                font-weight: bold;
-                margin-bottom: 0.75rem;
-            }
+      .grid-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
 
-            .modal-actions {
-                margin-top: 1rem;
-                display: flex;
-                gap: 0.5rem;
-                justify-content: flex-end;
-            }
+      @media (min-width: 1024px) {
+        .grid-layout {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
 
-            .modal-button {
-                padding: 0.5rem 1rem;
-                border-radius: 0.5rem;
-                border: none;
-                cursor: pointer;
-            }
-        </style>
-    </head>
-    <body style="background-color: {{ bg_color }};">
-        {% if user.is_authenticated %}
-        <header class="top-nav">
-            <div class="bar-left">
-                <h1>CS3240 Ridesharing App</h1>
-            </div>
-            <div class="bar-center">
-                <a href="{% url "create_ride" %}" class="button">Create Ride</a>
-                <a href="{% url "request_ride" %}" class="button">Request Ride</a>
-                <a href="{% url "inbox" %}" class="button">Messages</a>
-                <a href="{% url 'my_rides' %}" class="button">My Rides</a>
-            </div>
-            <div class="bar-right">
-                <a href={% url 'home' pk=user.id %}>
-                    {% if user.profile_picture %}
-                        <img src="{{ user.profile_picture.url }}" alt="Profile Picture"
-                        style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover;">
-                    {% else %}
-                        <div style="width: 56px; height: 56px; border-radius: 50%; background: #ddd; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #555;">
-                        No Photo
-                        </div>
-                    {% endif %}
-                </a>
-                <p>View Account</p>
-            </div>
-        </header>
+      .section-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 18px;
+        border: 1px solid var(--card-border);
+        padding: 1rem;
+        box-shadow: 0 6px 18px rgba(148, 163, 184, 0.25);
+      }
 
-        <div style="margin: 1rem;">
-            <form method="POST" action="{% url 'change_bg_color' %}">
-                {% csrf_token %}
-                <label for="bg_color"><b>Choose Background:</b></label>
-                <input type="color" name="bg_color" id="bg_color" value="{{ bg_color }}">
-                <button type="submit">Save</button>
-            </form>
+      .section-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 0.6rem;
+      }
+
+      .section-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .section-subtitle {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .section-divider {
+        height: 1px;
+        width: 100%;
+        background: rgba(229, 231, 235, 0.9);
+      }
+
+      /* ===== Ride cards ===== */
+
+      .rides-column {
+        margin-top: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .ride-card {
+        border-radius: 18px;
+        border: 1px solid var(--accent-border);
+        background: rgba(255, 247, 237, 0.9);
+        padding: 0.8rem 1rem;
+        box-shadow: 0 4px 12px rgba(248, 181, 108, 0.4);
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+      }
+
+      .ride-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(248, 198, 146, 0.7);
+      }
+
+      .ride-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .ride-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        color: var(--text-muted);
+        overflow: hidden;
+      }
+
+      .ride-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .ride-header-main {
+        flex: 1;
+      }
+
+      .ride-username {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-main);
+        transition: color 0.15s ease;
+      }
+
+      .ride-username:hover {
+        color: #f97316;
+      }
+
+      .ride-tag-offer {
+        margin-top: 0.1rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--green);
+      }
+
+      .ride-tag-request {
+        margin-top: 0.1rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #0284c7;
+      }
+
+      .ride-image-wrapper {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: center;
+      }
+
+      .ride-image {
+        width: 100%;
+        max-width: 800px;
+        max-height: 300px;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        object-fit: cover;
+      }
+
+      .ride-meta {
+        margin-top: 1rem;
+        font-size: 0.8rem;
+        color: #374151;
+      }
+
+      .ride-meta p + p {
+        margin-top: 0.2rem;
+      }
+
+      .ride-meta-label {
+        font-weight: 600;
+        color: #111827;
+      }
+
+      .ride-description {
+        margin-top: 0.7rem;
+        font-size: 0.82rem;
+        line-height: 1.5;
+        color: #111827;
+      }
+
+      .ride-actions {
+        margin-top: 0.9rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.35rem 0.9rem;
+        font-size: 0.72rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background 0.15s ease, color 0.15s ease,
+          box-shadow 0.15s ease, border-color 0.15s ease;
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: #111827;
+        border-color: #e5e7eb;
+        box-shadow: 0 2px 6px rgba(148, 163, 184, 0.35);
+      }
+
+      .btn-outline:hover {
+        background: #f9fafb;
+      }
+
+      .btn-primary {
+        background: #020617;
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.4);
+      }
+
+      .btn-primary:hover {
+        background: #111827;
+      }
+
+      .btn-danger {
+        background: var(--danger);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(248, 113, 113, 0.55);
+      }
+
+      .btn-danger:hover {
+        background: #b91c1c;
+      }
+
+      /* ===== Login card ===== */
+
+      .login-shell {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2.5rem 1rem;
+      }
+
+      .login-card {
+        width: 100%;
+        max-width: 420px;
+        border-radius: 18px;
+        border: 1px solid #e5e7eb;
+        background: #ffffff;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 12px 30px rgba(148, 163, 184, 0.5);
+      }
+
+      .login-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+
+      .login-subtitle {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+      }
+
+      .google-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 1rem;
+        border-radius: 999px;
+        border: 1px solid #e5e7eb;
+        font-size: 0.85rem;
+        font-weight: 500;
+        background: #ffffff;
+        color: #111827;
+        box-shadow: 0 4px 10px rgba(148, 163, 184, 0.4);
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .google-btn:hover {
+        background: #f9fafb;
+      }
+
+      .google-icon {
+        width: 16px;
+        height: 16px;
+      }
+
+      /* ===== Modals ===== */
+
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        z-index: 50;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 420px;
+        border-radius: 20px;
+        background: #ffffff;
+        padding: 1.25rem 1.5rem;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.6);
+      }
+
+      .modal-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        text-align: center;
+      }
+
+      .modal-subtitle {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 0.75rem;
+      }
+
+      .modal-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .field-label {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #374151;
+      }
+
+      .field-input,
+      .field-textarea {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid #d1d5db;
+        padding: 0.45rem 0.75rem;
+        font-size: 0.82rem;
+        background: #f3f4f6;
+        outline: none;
+        transition: border-color 0.15s ease, background 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+
+      .field-input:focus,
+      .field-textarea:focus {
+        background: #ffffff;
+        border-color: #111827;
+        box-shadow: 0 0 0 1px #111827;
+      }
+
+      .field-textarea {
+        resize: vertical;
+        min-height: 80px;
+        line-height: 1.4;
+      }
+
+      .field-file {
+        padding: 0.25rem 0.5rem;
+        background: #f3f4f6;
+        border-radius: 12px;
+      }
+
+      .file-help {
+        font-size: 0.7rem;
+        color: #6b7280;
+      }
+
+      .modal-actions {
+        margin-top: 0.75rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.4rem;
+      }
+
+      .btn-small {
+        padding: 0.35rem 0.9rem;
+        font-size: 0.7rem;
+      }
+
+      .btn-link {
+        background: #ffffff;
+        border-color: #e5e7eb;
+      }
+    </style>
+  </head>
+
+  <body style="background-color: {{ bg_color|default:'#f4f5fb' }};">
+    {% if user.is_authenticated %}
+    <header class="top-nav">
+      <div class="top-nav-inner">
+        <div>
+          <h1 class="top-nav-title">CS3240 Ridesharing App</h1>
         </div>
 
-        {% endif %}
-        <main>
-            {% if user.is_authenticated %}
-                <div class="container">
-                    <div class="side"></div>
-                    <div id="main-content">
-                        <h2>Created Rides</h2>
-                        {% for ride in rides %}
-                            <div class="ride-item">
-                                <div class="flex-div">
-                                    <div style="display: flex; gap: 1rem;">
-                                        {% if ride.creator_ride.profile_picture %}
-                                            <img src="{{ ride.creator_ride.profile_picture.url }}" alt="Profile Picture" style="width: 64px; height: 64px; border-radius: 50%; margin-bottom: 1rem; object-fit: cover;">
-                                        {% else %}
-                                            <div style="width: 64px; height: 64px; border-radius: 50%; background: #ddd; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #555;">
-                                                No Photo
-                                            </div>
-                                        {% endif %}
-                                        <a href="{% url "home" pk=ride.creator_ride.id %}" class="profile-link bold-text">{{ ride.creator_ride.username }}</a>
-                                    </div>
-                                    <p><span class="bold-text">Offering Ride</span></p>
-                                    {% if ride.ride_image %}
-                                        <img src="{{ ride.ride_image.url }}" alt="Ride image" style="max-width: 300px;">
-                                    {% else %}
-                                        <p>No Image Uploaded</p>
-                                    {% endif %}
-                                </div>
-                                <p><span class="bold-text">From:</span> {{ ride.starting_location_ride }}</p>
-                                <p><span class="bold-text">To:</span> {{ ride.ending_location_ride }}</p>
-                                <p><span class="bold-text">Date:</span> {{ ride.departure_time_ride|date:"M d g:i a" }}</p>
-                                <p id="ride_description">{{ ride.description_ride }}</p>
+        <nav class="top-nav-links">
+          <a href="{% url 'create_ride' %}" class="nav-link">Create Ride</a>
+          <a href="{% url 'request_ride' %}" class="nav-link">Request Ride</a>
+          <a href="{% url 'inbox' %}" class="nav-link">Messages</a>
+          <a href="{% url 'my_rides' %}" class="nav-link">My Rides</a>
+        </nav>
 
-                                {% if ride.creator_ride.id == user.id %}
-                                    <!-- 내가 만든 ride: Edit / Delete -->
-                                    <button type="button"
-                                            class="button"
-                                            onclick="openModal('edit-ride-{{ ride.id }}')">
-                                        Edit
-                                    </button>
-                                    <button type="button"
-                                            class="button"
-                                            onclick="openModal('delete-ride-{{ ride.id }}')">
-                                        Delete
-                                    </button>
+        <div class="top-nav-right">
+          <a href="{% url 'home' pk=user.id %}">
+            <div class="avatar">
+              {% if user.profile_picture %}
+              <img src="{{ user.profile_picture.url }}" alt="Profile Picture" />
+              {% else %}
+              <span>No Photo</span>
+              {% endif %}
+            </div>
+          </a>
+          <p class="view-account">View Account</p>
+        </div>
+      </div>
+    </header>
+    {% endif %}
 
-                                    <!-- Edit Ride Modal -->
-                                    <div id="edit-ride-{{ ride.id }}" class="modal-overlay">
-                                        <div class="modal">
-                                            <div class="modal-header">Edit Ride</div>
-                                            <form method="POST" action="{% url 'edit_ride' ride.id %}">
-                                                {% csrf_token %}
-                                                <!-- 예시로 description만 수정 -->
-                                                <label for="ride_description_{{ ride.id }}">Description</label>
-                                                <textarea id="ride_description_{{ ride.id }}"
-                                                          name="description_ride"
-                                                          rows="4"
-                                                          style="width: 100%;">{{ ride.description_ride }}</textarea>
+    <main class="page-shell">
+      {% if user.is_authenticated %}
+      <!-- Background picker -->
+      <div class="bg-picker-row">
+        <form
+          method="POST"
+          action="{% url 'change_bg_color' %}"
+          class="bg-picker-form"
+        >
+          {% csrf_token %}
+          <label for="bg_color" class="bg-picker-label">Background:</label>
+          <input
+            type="color"
+            name="bg_color"
+            id="bg_color"
+            value="{{ bg_color }}"
+            class="bg-color-input"
+          />
+          <button type="submit" class="bg-picker-button">Save</button>
+        </form>
+      </div>
 
-                                                <div class="modal-actions">
-                                                    <button type="button"
-                                                            class="modal-button"
-                                                            onclick="closeModal('edit-ride-{{ ride.id }}')">
-                                                        Cancel
-                                                    </button>
-                                                    <button type="submit"
-                                                            class="modal-button">
-                                                        Save
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
+      <div class="grid-layout">
+        <!-- Created rides -->
+        <section class="section-card">
+          <header class="section-header">
+            <div>
+              <h2 class="section-title">Created Rides</h2>
+              <p class="section-subtitle">Rides currently offered by users</p>
+            </div>
+          </header>
+          <div class="section-divider"></div>
 
-                                    <!-- Delete Ride Modal -->
-                                    <div id="delete-ride-{{ ride.id }}" class="modal-overlay">
-                                        <div class="modal">
-                                            <div class="modal-header">Delete Ride</div>
-                                            <p>Are you sure you want to delete this ride?</p>
-                                            <div class="modal-actions">
-                                                <button type="button"
-                                                        class="modal-button"
-                                                        onclick="closeModal('delete-ride-{{ ride.id }}')">
-                                                    Cancel
-                                                </button>
-                                                <form method="POST" action="{% url 'delete_ride' ride.id %}">
-                                                    {% csrf_token %}
-                                                    <button type="submit"
-                                                            class="modal-button">
-                                                        Delete
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                {% else %}
-                                    <!-- 남이 만든 ride일 때 -->
-                                    <a href="{% url 'send_message' ride.creator_ride.id %}" class="button">Message driver</a>
-                                    <a href="{% url 'join_ride' ride.id %}" class="button">I want this ride</a>
-                                {% endif %}
-                            </div>
-                        {% endfor %}
-
-                        <h2>Ride requests</h2>
-                        {% for request in requests %}
-                            <div class="ride-item">
-                                <div class="flex-div">
-                                    <div style="display: flex; gap: 1rem;">
-                                        {% if request.creator_request.profile_picture %}
-                                            <img src="{{ request.creator_request.profile_picture.url }}" alt="Profile Picture" style="width: 64px; height: 64px; border-radius: 50%; margin-bottom: 1rem; object-fit: cover;">
-                                        {% else %}
-                                            <div style="width: 64px; height: 64px; border-radius: 50%; background: #ddd; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #555;">
-                                                No Photo
-                                            </div>
-                                        {% endif %}
-                                        <a href="{% url "home" pk=request.creator_request.id %}" class="profile-link bold-text">{{ request.creator_request.username }}</a>
-                                    </div>
-                                    <p><span class="bold-text">Requesting Ride</span></p>
-                                </div>
-                                <p><span class="bold-text">From:</span> {{ request.starting_location_request }}</p>
-                                <p><span class="bold-text">To:</span> {{ request.ending_location_request }}</p>
-                                <p><span class="bold-text">Date:</span> {{ request.departure_time_request|date:"M d g:i a" }}</p>
-                                <p id="ride_description">{{ request.description_request }}</p>
-
-                                {% if request.creator_request.id == user.id %}
-                                    <!-- 내가 만든 요청: Edit / Delete -->
-                                    <button type="button"
-                                            class="button"
-                                            onclick="openModal('edit-request-{{ request.id }}')">
-                                        Edit
-                                    </button>
-                                    <button type="button"
-                                            class="button"
-                                            onclick="openModal('delete-request-{{ request.id }}')">
-                                        Delete
-                                    </button>
-
-                                    <!-- Edit Request Modal -->
-                                    <div id="edit-request-{{ request.id }}" class="modal-overlay">
-                                        <div class="modal">
-                                            <div class="modal-header">Edit Request</div>
-                                            <form method="POST" action="{% url 'edit_request' request.id %}">
-                                                {% csrf_token %}
-                                                <label for="request_description_{{ request.id }}">Description</label>
-                                                <textarea id="request_description_{{ request.id }}"
-                                                          name="description_request"
-                                                          rows="4"
-                                                          style="width: 100%;">{{ request.description_request }}</textarea>
-
-                                                <div class="modal-actions">
-                                                    <button type="button"
-                                                            class="modal-button"
-                                                            onclick="closeModal('edit-request-{{ request.id }}')">
-                                                        Cancel
-                                                    </button>
-                                                    <button type="submit"
-                                                            class="modal-button">
-                                                        Save
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-
-                                    <!-- Delete Request Modal -->
-                                    <div id="delete-request-{{ request.id }}" class="modal-overlay">
-                                        <div class="modal">
-                                            <div class="modal-header">Delete Request</div>
-                                            <p>Are you sure you want to delete this ride request?</p>
-                                            <div class="modal-actions">
-                                                <button type="button"
-                                                        class="modal-button"
-                                                        onclick="closeModal('delete-request-{{ request.id }}')">
-                                                    Cancel
-                                                </button>
-                                                <form method="POST" action="{% url 'delete_request' request.id %}">
-                                                    {% csrf_token %}
-                                                    <button type="submit"
-                                                            class="modal-button">
-                                                        Delete
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                {% else %}
-                                    <!-- 남이 만든 요청일 때 -->
-                                    <a href="{% url 'send_message' request.creator_request.id %}" class="button">Message passenger</a>
-                                {% endif %}
-                            </div>
-                        {% endfor %}
-                    </div>
-                    <div class="side"></div>
+          <div class="rides-column">
+            {% for ride in rides %}
+            <article class="ride-card">
+              <div class="ride-header">
+                <div class="ride-avatar">
+                  {% if ride.creator_ride.profile_picture %}
+                  <img
+                    src="{{ ride.creator_ride.profile_picture.url }}"
+                    alt="Profile Picture"
+                  />
+                  {% else %}
+                  <span>No Photo</span>
+                  {% endif %}
                 </div>
-            {% else %}
-                <div id="login-div">
-                    <h1>CS3240 Ridesharing App</h1>
-                    <p>Please log in to continue</p>
-                    <a href="{% provider_login_url 'google' %}">
-                        <div class="google-btn">
-                            <img
-                            class="google-icon"
-                            src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg"
-                            alt="Google Logo"
-                            />
-                            <span>Sign in with Google</span>
-                        </div>
-                    </a>
+                <div class="ride-header-main">
+                  <a
+                    href="{% url 'home' pk=ride.creator_ride.id %}"
+                    class="ride-username"
+                    >{{ ride.creator_ride.username }}</a
+                  >
+                  <p class="ride-tag-offer">Offering Ride</p>
                 </div>
-            {% endif %}
-        </main>
+              </div>
 
-        <script>
-            function openModal(id) {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.style.display = "flex";
-                }
-            }
+              {% if ride.ride_image %}
+              <div class="ride-image-wrapper">
+                <img
+                  src="{{ ride.ride_image.url }}"
+                  alt="Ride image"
+                  class="ride-image"
+                />
+              </div>
+              {% endif %}
 
-            function closeModal(id) {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.style.display = "none";
-                }
-            }
-        </script>
-    </body>
+              <div class="ride-meta">
+                <p>
+                  <span class="ride-meta-label">From:</span>
+                  {{ ride.starting_location_ride }}
+                </p>
+                <p>
+                  <span class="ride-meta-label">To:</span>
+                  {{ ride.ending_location_ride }}
+                </p>
+                <p>
+                  <span class="ride-meta-label">Date:</span>
+                  {{ ride.departure_time_ride|date:'M d g:i a' }}
+                </p>
+              </div>
+
+              {% if ride.description_ride %}
+              <p class="ride-description">{{ ride.description_ride }}</p>
+              {% endif %}
+
+              <div class="ride-actions">
+                {% if ride.creator_ride.id == user.id %}
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  onclick="openModal('edit-ride-{{ ride.id }}')"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  onclick="openModal('delete-ride-{{ ride.id }}')"
+                >
+                  Delete
+                </button>
+                {% else %}
+                <a
+                  href="{% url 'send_message' ride.creator_ride.id %}"
+                  class="btn btn-outline"
+                  >Message driver</a
+                >
+                <a href="{% url 'join_ride' ride.id %}" class="btn btn-primary"
+                  >I want this ride</a
+                >
+                {% endif %}
+              </div>
+            </article>
+
+            {% if ride.creator_ride.id == user.id %}
+            <!-- Edit Ride Modal -->
+            <div id="edit-ride-{{ ride.id }}" class="modal-overlay hidden">
+              <div class="modal-card">
+                <h3 class="modal-title">Edit Ride</h3>
+
+                <form
+                  method="POST"
+                  action="{% url 'edit_ride' ride.id %}"
+                  enctype="multipart/form-data"
+                  class="modal-form"
+                >
+                  {% csrf_token %}
+
+                  <div class="field-group">
+                    <label
+                      for="starting_location_{{ ride.id }}"
+                      class="field-label"
+                      >Departure location</label
+                    >
+                    <input
+                      id="starting_location_{{ ride.id }}"
+                      type="text"
+                      name="starting_location_ride"
+                      value="{{ ride.starting_location_ride }}"
+                      class="field-input"
+                      required
+                    />
+                  </div>
+
+                  <div class="field-group">
+                    <label
+                      for="ending_location_{{ ride.id }}"
+                      class="field-label"
+                      >Destination</label
+                    >
+                    <input
+                      id="ending_location_{{ ride.id }}"
+                      type="text"
+                      name="ending_location_ride"
+                      value="{{ ride.ending_location_ride }}"
+                      class="field-input"
+                      required
+                    />
+                  </div>
+
+                  <div class="field-group">
+                    <label
+                      for="departure_time_{{ ride.id }}"
+                      class="field-label"
+                      >Departure time</label
+                    >
+                    <!-- datetime-local: 2025-11-15T15:30 -->
+                    <input
+                      id="departure_time_{{ ride.id }}"
+                      type="datetime-local"
+                      name="departure_time_ride"
+                      value="{{ ride.departure_time_ride|date:'Y-m-d\\TH:i' }}"
+                      class="field-input"
+                      required
+                    />
+                  </div>
+
+                  <div class="field-group">
+                    <label for="description_{{ ride.id }}" class="field-label"
+                      >Brief ride description</label
+                    >
+                    <textarea
+                      id="description_{{ ride.id }}"
+                      name="description_ride"
+                      rows="4"
+                      class="field-textarea"
+                    >
+{{ ride.description_ride }}</textarea
+                    >
+                  </div>
+
+                  <div class="field-group">
+                    <label for="ride_image_{{ ride.id }}" class="field-label"
+                      >Upload ride photo</label
+                    >
+                    <input
+                      id="ride_image_{{ ride.id }}"
+                      type="file"
+                      name="ride_image"
+                      class="field-file"
+                    />
+                    {% if ride.ride_image %}
+                    <p class="file-help">
+                      Current photo: already uploaded. Choose a file to replace
+                      it.
+                    </p>
+                    {% endif %}
+                  </div>
+
+                  <div class="field-group">
+                    <label for="capacity_{{ ride.id }}" class="field-label"
+                      >Passenger capacity</label
+                    >
+                    <input
+                      id="capacity_{{ ride.id }}"
+                      type="number"
+                      min="1"
+                      name="capacity"
+                      value="{{ ride.capacity }}"
+                      class="field-input"
+                      required
+                    />
+                  </div>
+
+                  <div class="modal-actions">
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-small"
+                      onclick="closeModal('edit-ride-{{ ride.id }}')"
+                    >
+                      Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-small">
+                      Save changes
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Delete Ride Modal -->
+            <div id="delete-ride-{{ ride.id }}" class="modal-overlay hidden">
+              <div class="modal-card">
+                <h3 class="modal-title">Delete Ride</h3>
+                <p class="modal-subtitle">
+                  Are you sure you want to delete this ride?
+                </p>
+                <div class="modal-actions">
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-small"
+                    onclick="closeModal('delete-ride-{{ ride.id }}')"
+                  >
+                    Cancel
+                  </button>
+                  <form method="POST" action="{% url 'delete_ride' ride.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-small">
+                      Delete
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% endif %} {% empty %}
+            <p class="section-subtitle">No rides have been created yet.</p>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- Ride requests -->
+        <section class="section-card">
+          <header class="section-header">
+            <div>
+              <h2 class="section-title">Ride Requests</h2>
+              <p class="section-subtitle">Passengers looking for a ride</p>
+            </div>
+          </header>
+          <div class="section-divider"></div>
+
+          <div class="rides-column">
+            {% for request in requests %}
+            <article class="ride-card">
+              <div class="ride-header">
+                <div class="ride-avatar">
+                  {% if request.creator_request.profile_picture %}
+                  <img
+                    src="{{ request.creator_request.profile_picture.url }}"
+                    alt="Profile Picture"
+                  />
+                  {% else %}
+                  <span>No Photo</span>
+                  {% endif %}
+                </div>
+                <div class="ride-header-main">
+                  <a
+                    href="{% url 'home' pk=request.creator_request.id %}"
+                    class="ride-username"
+                    >{{ request.creator_request.username }}</a
+                  >
+                  <p class="ride-tag-request">Requesting Ride</p>
+                </div>
+              </div>
+
+              <div class="ride-meta">
+                <p>
+                  <span class="ride-meta-label">From:</span>
+                  {{ request.starting_location_request }}
+                </p>
+                <p>
+                  <span class="ride-meta-label">To:</span>
+                  {{ request.ending_location_request }}
+                </p>
+                <p>
+                  <span class="ride-meta-label">Date:</span>
+                  {{ request.departure_time_request|date:'M d g:i a' }}
+                </p>
+              </div>
+
+              {% if request.description_request %}
+              <p class="ride-description">{{ request.description_request }}</p>
+              {% endif %}
+
+              <div class="ride-actions">
+                {% if request.creator_request.id == user.id %}
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  onclick="openModal('edit-request-{{ request.id }}')"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  onclick="openModal('delete-request-{{ request.id }}')"
+                >
+                  Delete
+                </button>
+                {% else %}
+                <a
+                  href="{% url 'send_message' request.creator_request.id %}"
+                  class="btn btn-primary"
+                  >Message passenger</a
+                >
+                {% endif %}
+              </div>
+            </article>
+
+            {% if request.creator_request.id == user.id %}
+            <!-- Edit Request Modal -->
+            <div
+              id="edit-request-{{ request.id }}"
+              class="modal-overlay hidden"
+            >
+              <div class="modal-card">
+                <h3 class="modal-title">Edit Request</h3>
+                <form
+                  method="POST"
+                  action="{% url 'edit_request' request.id %}"
+                  class="modal-form"
+                >
+                  {% csrf_token %}
+                  <div class="field-group">
+                    <label
+                      for="request_description_{{ request.id }}"
+                      class="field-label"
+                      >Description</label
+                    >
+                    <textarea
+                      id="request_description_{{ request.id }}"
+                      name="description_request"
+                      class="field-textarea"
+                      rows="4"
+                    >
+{{ request.description_request }}</textarea
+                    >
+                  </div>
+
+                  <div class="modal-actions">
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-small"
+                      onclick="closeModal('edit-request-{{ request.id }}')"
+                    >
+                      Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-small">
+                      Save
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Delete Request Modal -->
+            <div
+              id="delete-request-{{ request.id }}"
+              class="modal-overlay hidden"
+            >
+              <div class="modal-card">
+                <h3 class="modal-title">Delete Request</h3>
+                <p class="modal-subtitle">
+                  Are you sure you want to delete this ride request?
+                </p>
+                <div class="modal-actions">
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-small"
+                    onclick="closeModal('delete-request-{{ request.id }}')"
+                  >
+                    Cancel
+                  </button>
+                  <form
+                    method="POST"
+                    action="{% url 'delete_request' request.id %}"
+                  >
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-small">
+                      Delete
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% endif %} {% empty %}
+            <p class="section-subtitle">No ride requests yet.</p>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+      {% else %}
+      <!-- Not logged in -->
+      <div class="login-shell">
+        <div class="login-card">
+          <h1 class="login-title">CS3240 Ridesharing App</h1>
+          <p class="login-subtitle">Please log in to continue</p>
+          <a href="{% provider_login_url 'google' %}">
+            <div class="google-btn">
+              <img
+                class="google-icon"
+                src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg"
+                alt="Google Logo"
+              />
+              <span>Sign in with Google</span>
+            </div>
+          </a>
+        </div>
+      </div>
+      {% endif %}
+    </main>
+
+    <script>
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("hidden");
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      }
+    </script>
+  </body>
 </html>
