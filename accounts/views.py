@@ -64,7 +64,8 @@ def setup(request):
             request.user.save()
             return redirect("home", pk=request.user.pk)
     else:
-        form = AccountSetupForm(instance=request.user)
+        default_username = (request.user.first_name + request.user.last_name).strip()
+        form = AccountSetupForm(instance=request.user, initial={"username": default_username})
 
     return render(request, "accounts/setup.html", {"form": form})
 
