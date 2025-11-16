@@ -967,18 +967,77 @@
             >
               <div class="modal-card">
                 <h3 class="modal-title">Edit Request</h3>
+
                 <form
                   method="POST"
                   action="{% url 'edit_request' request.id %}"
                   class="modal-form"
                 >
                   {% csrf_token %}
+
+                  <!-- Departure location -->
+                  <div class="field-group">
+                    <label
+                      for="starting_location_request_{{ request.id }}"
+                      class="field-label"
+                    >
+                      Departure location
+                    </label>
+                    <input
+                      id="starting_location_request_{{ request.id }}"
+                      type="text"
+                      name="starting_location_request"
+                      value="{{ request.starting_location_request }}"
+                      class="field-input"
+                      required
+                    />
+                  </div>
+
+                  <!-- Destination -->
+                  <div class="field-group">
+                    <label
+                      for="ending_location_request_{{ request.id }}"
+                      class="field-label"
+                    >
+                      Destination
+                    </label>
+                    <input
+                      id="ending_location_request_{{ request.id }}"
+                      type="text"
+                      name="ending_location_request"
+                      value="{{ request.ending_location_request }}"
+                      class="field-input"
+                      required
+                    />
+                  </div>
+
+                  <!-- Departure time -->
+                  <div class="field-group">
+                    <label
+                      for="departure_time_request_{{ request.id }}"
+                      class="field-label"
+                    >
+                      Departure time
+                    </label>
+                    <!-- datetime-local: 2025-11-16T11:04 -->
+                    <input
+                      id="departure_time_request_{{ request.id }}"
+                      type="datetime-local"
+                      name="departure_time_request"
+                      value="{{ request.departure_time_request|date:'Y-m-d\\TH:i' }}"
+                      class="field-input"
+                      required
+                    />
+                  </div>
+
+                  <!-- Brief ride description -->
                   <div class="field-group">
                     <label
                       for="request_description_{{ request.id }}"
                       class="field-label"
-                      >Description</label
                     >
+                      Brief ride description
+                    </label>
                     <textarea
                       id="request_description_{{ request.id }}"
                       name="description_request"
@@ -989,6 +1048,7 @@
                     >
                   </div>
 
+                  <!-- Buttons -->
                   <div class="modal-actions">
                     <button
                       type="button"
@@ -998,7 +1058,7 @@
                       Cancel
                     </button>
                     <button type="submit" class="btn btn-primary btn-small">
-                      Save
+                      Save changes
                     </button>
                   </div>
                 </form>
