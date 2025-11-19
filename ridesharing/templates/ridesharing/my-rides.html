@@ -27,9 +27,29 @@
     <h2>Rides I created</h2>
     {% for ride in created_rides %}
         <div class="ride-box">
-            <strong>{{ ride.starting_location_ride }} → {{ ride.ending_location_ride }}</strong><br>
-            Date: {{ ride.departure_time_ride|date:"M d, Y g:i a" }}<br>
-            {{ ride.description_ride }}
+            <div id="ride-info">
+                <strong>{{ ride.starting_location_ride }} → {{ ride.ending_location_ride }}</strong><br>
+                Date: {{ ride.departure_time_ride|date:"M d, Y g:i a" }}<br>
+                {{ ride.description_ride }}
+            </div>
+            <div id="passenger-management">
+                {% for passenger in ride.passengers.all %}
+                    <div class="passenger-div">
+                        <p> <a href="{% url "home" pk=passenger.user.id %}">{{ passenger.user.username }}</a> - {{ passenger.status }}</p>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="passenger_id" value="{{ passenger.id }}">
+
+                            {% if passenger.status == "pending" %}
+                                <button type="submit" name="action" value="accept">Accept Rider</button>
+                                <button type="submit" name="action" value="reject">Reject Rider</button>
+                            {% elif passenger.status == "accepted" %}
+                                <button type="submit" name="action" value="remove">Remove rider</button>
+                            {% endif %}
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
         </div>
     {% empty %}
         <p>You haven’t created any rides yet.</p>

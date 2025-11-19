@@ -18,6 +18,10 @@ class Ride(models.Model):
     #drivers can accept default 3 passengers unless they indicate they want more
     capacity = models.PositiveIntegerField(default=3)
 
+    #count number how accepted passengers
+    def num_accepted_passengers(self):
+        return self.passengers.filter(status="accepted").count()
+
     def __str__(self):
         creator_name = self.creator_ride.username if self.creator_ride else "N/A"
         return "Driver: " + creator_name + " | " + self.starting_location_ride + " -> " + self.ending_location_ride + " | " + self.departure_time_ride.strftime("%m/%d/%Y %H:%M")
@@ -48,6 +52,7 @@ class RidePassenger(models.Model):
             ("rejected", "Rejected"),
             ("failed", "Failed"),
             ("cancelled", "Cancelled"),
+            ("removed", "Removed"),
         ],
         default="pending",
     )

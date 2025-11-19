@@ -689,6 +689,10 @@
                   <span class="ride-meta-label">Date:</span>
                   {{ ride.departure_time_ride|date:'M d g:i a' }}
                 </p>
+                <p>
+                  <span class="ride-meta-label">Capacity:</span>
+                  {{ ride.num_accepted_passengers }} / {{ ride.capacity }}
+                </p>
               </div>
 
               {% if ride.description_ride %}
@@ -717,9 +721,11 @@
                   class="btn btn-outline"
                   >Message driver</a
                 >
-                <a href="{% url 'join_ride' ride.id %}" class="btn btn-primary"
+                  {% if ride.passengers.count != ride.capacity %}
+                  <a href="{% url 'join_ride' ride.id %}" class="btn btn-primary"
                   >I want this ride</a
-                >
+                  >
+                  {% endif %}
                 {% endif %}
               </div>
             </article>

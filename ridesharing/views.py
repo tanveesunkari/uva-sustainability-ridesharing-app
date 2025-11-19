@@ -7,7 +7,6 @@ from .models import Ride, RidePassenger
 from ridesharing.forms import CreateRideForm, RequestRideForm
 
 
-
 def redirect_back(request, fallback_name="index"):
     referer = request.META.get("HTTP_REFERER")
     if referer:
@@ -51,6 +50,21 @@ def my_rides(request):
 
     # rides I joined
     joined_rides = (RidePassenger.objects.filter(user=request.user).select_related("ride").order_by("status"))
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        passenger_id = request.POST.get("passenger_id")
+        passenger = RidePassenger.objects.get(pk=passenger_id)
+
+        if action == "accept":
+            passenger.status = "accepted"
+            passenger.save()
+        elif action == "reject":
+            passenger.status = "rejected"
+            passenger.save()
+        elif action == "remove":
+            # Going to remove the passenger from passengers
+            passenger.delete()
 
     return render(request,"ridesharing/my-rides.html",{"created_rides": created_rides,"joined_rides": joined_rides,},)
 
