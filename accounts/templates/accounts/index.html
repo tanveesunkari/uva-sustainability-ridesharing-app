@@ -721,7 +721,7 @@
                   class="btn btn-outline"
                   >Message driver</a
                 >
-                  {% if ride.passengers.count != ride.capacity %}
+                  {% if ride.num_accepted_passengers != ride.capacity %}
                   <a href="{% url 'join_ride' ride.id %}" class="btn btn-primary"
                   >I want this ride</a
                   >
