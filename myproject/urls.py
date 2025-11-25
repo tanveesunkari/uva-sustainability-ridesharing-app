@@ -23,4 +23,5 @@ urlpatterns = [
     path("accounts/", include("allauth.urls")), # Social login
     path("messaging/", include("messaging.urls")),
     path("ridesharing/", include("ridesharing.urls")),
+    path('inbox/notifications/', include('notifications.urls', namespace='notifications')),
 ]

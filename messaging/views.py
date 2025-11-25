@@ -1,6 +1,8 @@
+from django.contrib.contenttypes.models import ContentType
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
+from notifications.signals import notify
 from .models import Message
 from django.db.models import Q
 
@@ -32,6 +34,7 @@ def send_message(request, recipient_id):
         content = request.POST.get('content')
         if content:
             Message.objects.create(sender=request.user, recipient=recipient, content=content)
+            notify.send(request.user, recipient=recipient, verb=f"{request.user.username} sent you a message!")
             return redirect('conversation_view', username=recipient.username)
 
     return render(request, 'messaging/send_message.html', {'recipient': recipient})
@@ -53,6 +56,10 @@ def conversation_view(request, username):
         Q(sender=other_user, recipient=request.user)
     ).order_by('timestamp')
 
+    # Clear notifications from that user
+    ct = ContentType.objects.get_for_model(other_user.__class__)
+    request.user.notifications.unread().filter(actor_content_type=ct, actor_object_id=other_user.pk).mark_all_as_read()
+
     # Handle sending a new message in the same thread
     if request.method == 'POST':
         content = request.POST.get('content', '').strip()
@@ -62,6 +69,7 @@ def conversation_view(request, username):
                 recipient=other_user,
                 content=content
             )
+        notify.send(request.user, recipient=other_user, verb=f"{request.user.username} sent you a message!")
         return redirect('conversation_view', username=other_user.username)
 
     return render(request, 'messaging/conversation.html', {
