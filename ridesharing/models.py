@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 
 # Create your models here.
@@ -16,7 +17,8 @@ class Ride(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     #drivers can accept default 3 passengers unless they indicate they want more
-    capacity = models.PositiveIntegerField(default=3)
+    # min value now set to 1 so that rides cannot be created with 0 capacity
+    capacity = models.PositiveIntegerField(default=3, validators=[MinValueValidator(1)])
 
     #count number how accepted passengers
     def num_accepted_passengers(self):

@@ -79,6 +79,13 @@
 <body>
     <div class="container">
         <h1>Request Ride</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
         <form id="request_ride_form" method="post" novalidate>
             {% csrf_token %}
 

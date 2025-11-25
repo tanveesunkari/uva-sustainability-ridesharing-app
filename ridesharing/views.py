@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Ride, RideRequest
@@ -23,6 +24,11 @@ def create_ride(request):
             ride.creator_ride = request.user
             ride.save()
             return redirect("index")
+        else:
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, error)
+            return render(request, "ridesharing/create-ride.html", {"form": form})
     else:
         form = CreateRideForm()
 
@@ -37,6 +43,11 @@ def request_ride(request):
             ride_request.creator_request = request.user
             ride_request.save()
             return redirect("index")
+        else:
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, error)
+            return render(request, "ridesharing/request-ride.html", {"form": form})
     else:
         form = RequestRideForm()
     return render(request, "ridesharing/request-ride.html", {"form": form})
