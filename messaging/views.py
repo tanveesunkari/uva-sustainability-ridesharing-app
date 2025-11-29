@@ -4,14 +4,17 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from notifications.signals import notify
 from .models import Message
-from django.db.models import Q
+from django.db.models import Q, OuterRef, Subquery
 
 User = get_user_model()
 
 @login_required
 def inbox(request):
     """Show all messages received by the logged-in user."""
-    messages = Message.objects.filter(recipient=request.user).order_by('-timestamp')
+    latest_messages = Message.objects.filter(sender=OuterRef('sender'), recipient=request.user).order_by('-timestamp')
+    messages = Message.objects.filter(pk=Subquery(latest_messages.values('pk')[:1]))
+
+    #Sending only most recent message per conversation
     return render(request, 'messaging/inbox.html', {'messages': messages})
 
 @login_required
@@ -49,6 +52,9 @@ def user_list(request):
 @login_required
 def conversation_view(request, username):
     other_user = get_object_or_404(User, username=username)
+
+    # Mark messages received as read
+    Message.objects.filter(sender=other_user, recipient=request.user, is_read=False).update(is_read=True)
 
     # Get all messages between two users 
     messages = Message.objects.filter(

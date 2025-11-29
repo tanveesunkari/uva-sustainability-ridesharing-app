@@ -95,17 +95,29 @@
       a.back:hover {
         text-decoration: underline;
       }
+
+      .notification-dot {
+        width: 10px;
+        height: 10px;
+        background-color: red;
+        border-radius: 50%;
+        display: inline-block;
+      }
     </style>
   </head>
 
   <body>
+    {% load notifications_tags %}
     <div class="container">
       <h2>Your Inbox</h2>
 
       {% if messages %}
         {% for msg in messages %}
           <div class="message">
-            <b>From:</b>
+            {% if not msg.is_read %}
+            <span class="notification-dot"></span>
+            {% endif %}
+            <!-- <b>From:</b> -->
             <a href="{% url 'conversation_view' msg.sender.username %}">
               {{ msg.sender.username }}
             </a>
