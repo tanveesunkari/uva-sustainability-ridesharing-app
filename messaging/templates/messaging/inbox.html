@@ -1,11 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Your Inbox</title>
-    <style>
-      body {
+{% extends 'messaging/nav-base.html' %}
+
+{% block title %}Your Inbox{% endblock %}
+
+{% block head %}
+    main {
         font-family: "Inter", sans-serif;
         background: #f7f9fc;
         display: flex;
@@ -26,7 +24,7 @@
         overflow-y: auto;
       }
 
-      h2 {
+      .inbox-h2 {
         font-size: 1.5rem;
         margin-bottom: 2rem;
         color: #333;
@@ -103,13 +101,12 @@
         border-radius: 50%;
         display: inline-block;
       }
-    </style>
-  </head>
+{% endblock %}
 
-  <body>
+{% block content %}
     {% load notifications_tags %}
     <div class="container">
-      <h2>Your Inbox</h2>
+      <h2 class="inbox-h2">Your Inbox</h2>
 
       {% if messages %}
         {% for msg in messages %}
@@ -134,5 +131,6 @@
       <br />
       <a href="{% url 'home' pk=user.id %}" class="back">← Back to Account</a>
     </div>
-  </body>
-</html>
+{% endblock %}
+
+{% block scripts %}{% endblock %}

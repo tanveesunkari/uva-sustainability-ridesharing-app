@@ -1,3 +1,98 @@
+{% extends 'messaging/nav-base.html' %}
+
+{% block title %}Message Users{% endblock %}
+
+{% block head %}
+    main {
+        font-family: "Inter", sans-serif;
+        background: #f7f9fc;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .container {
+        text-align: center;
+        background: white;
+        padding: 3rem 4rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        width: 400px;
+      }
+
+      .message-users-h2 {
+        font-size: 1.5rem;
+        margin-bottom: 2rem;
+        color: #333;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 2rem 0;
+      }
+
+      li {
+        margin: 0.75rem 0;
+      }
+
+      .button {
+        display: inline-block;
+        padding: 0.5rem 1.25rem;
+        font-size: 1rem;
+        color: black;
+        background: #ffffff;
+        border: none;
+        border-radius: 0.75rem;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.25s ease;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      .button:hover {
+        background: #e0e7ff;
+        transform: scale(1.05);
+      }
+
+      a.back {
+        display: inline-block;
+        margin-top: 1rem;
+        color: #007bff;
+        text-decoration: none;
+      }
+
+      a.back:hover {
+        text-decoration: underline;
+      }
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+      <h2 class="message-users-h2">Message Other Users</h2>
+
+      {% if users %}
+      <ul>
+        {% for u in users %}
+          <li>
+            {{ u.username }}
+            <a href="{% url 'send_message' u.id %}" class="button">Send Message</a>
+          </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        <p>No other users found.</p>
+      {% endif %}
+
+      <a href="{% url 'inbox' %}" class="back">← Back to Inbox</a>
+    </div>
+{% endblock %}
+
+{% block scripts %}{% endblock %}
+
+<!--
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -74,7 +169,7 @@
 
   <body>
     <div class="container">
-      <h2>Message Other Users</h2>
+      <h2 class="message-users-h2">Message Other Users</h2>
 
       {% if users %}
       <ul>

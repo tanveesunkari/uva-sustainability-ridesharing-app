@@ -1,16 +1,13 @@
+{% extends 'accounts/nav-base.html' %}
 {% load socialaccount %}
 
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Google Login</title>
-    <style>
+{% block title %}Google Login{% endblock %}
+{% block head %}
       :root {
         --danger: #dc2626;
       }
 
-      body {
+      main {
           font-family: "Inter", sans-serif;
           background: #f7f9fc;
           display: flex;
@@ -31,7 +28,7 @@
           align-items: center;
       }
 
-      h1 {
+      .account-h1 {
           font-size: 1.5rem;
           margin-bottom: 2rem;
           color: #333;
@@ -126,7 +123,7 @@
         border: 3px solid #ddd;
         box-shadow: 0 0 10px rgba(0,0,0,0.15);
       }
-      
+
       .no-photo {
         width: 120px;
         height: 120px;
@@ -239,11 +236,11 @@
         padding: 0.35rem 0.9rem;
         font-size: 0.7rem;
       }
-    </style>
-  </head>
-  <body>
+{% endblock %}
+
+{% block content %}
     <div class="container">
-        <h1>{{ user.username }} account page</h1>
+        <h1 class="account-h1">{{ user.username }} account page</h1>
         <p>Name: {{ user.first_name }}</p>
         <p>Username: {{ user.username }}</p>
         {% if request.user.id == user.id %}
@@ -281,7 +278,7 @@
     </div>
     <div id="deleteModal" class="modal-overlay hidden">
         <div class="modal-card">
-            <h1 class="modal-title">Are you sure you want to delete your account?</h1>
+            <h1 class="modal-title account-h1">Are you sure you want to delete your account?</h1>
             <div class="field-group">
                 <p class="modal-subtitle">This action cannot be undone</p>
             </div>
@@ -302,8 +299,10 @@
             </div>
         </div>
     </div>
-  </body>
-  <script>
+{% endblock %}
+
+{% block scripts %}
+    <script>
       function openModal(id) {
         const el = document.getElementById(id);
         if (el) el.classList.remove("hidden");
@@ -314,4 +313,4 @@
         if (el) el.classList.add("hidden");
       }
     </script>
-</html>
+{% endblock %}

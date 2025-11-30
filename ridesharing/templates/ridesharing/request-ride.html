@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Request Ride</title>
-    <style>
-        body {
+{% extends 'ridesharing/nav-base.html' %}
+
+{% block title %}Request Ride{% endblock %}
+
+{% block head %}
+    main {
           font-family: "Helvetic Neue", Helvetica, Arial, sans-serif;
           background: #f7f9fc;
           display: flex;
@@ -27,7 +24,7 @@
           align-items: center;
       }
 
-      h1 {
+      .request-ride-h1 {
           font-size: 2rem;
           margin: 0;
           color: #333;
@@ -74,15 +71,17 @@
       button:active {
           transform: scale(1);
       }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>Request Ride</h1>
+{% endblock %}
 
-        {% if messages %}
-            {% for message in messages %}
-                <p>{{ message }}</p>
+{% block content %}
+    <div class="container">
+        <h1 class="request-ride-h1">Request Ride</h1>
+
+        {% if form.errors %}
+            {% for field, errors in form.errors.items %}
+                {% for error in errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
             {% endfor %}
         {% endif %}
 
@@ -110,5 +109,6 @@
             </div>
         </form>
     </div>
-</body>
-</html>
+{% endblock %}
+
+{% block scripts %}{% endblock %}
