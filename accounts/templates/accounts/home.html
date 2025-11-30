@@ -79,23 +79,25 @@
       }
 
       .button {
-          display: inline-block;
-          padding: 0.75rem 1.75rem;
-          font-size: 1rem;
-          color: black;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0.65rem 1.5rem;
+          font-size: 0.95rem;
+          color: #111827;
           background: white;
           border: none;
-          border-radius: 0.75rem;
+          border-radius: 999px;
           text-decoration: none;
-          font-weight: bold;
-          transition: all 0.25s ease;
-          box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+          font-weight: 6000;
+          transition: all 0.2s ease;
+          box-shadow: 0 5px 18px rgba(0, 0, 0, 0.5);
           backdrop-filter: blur(5px);
           cursor: pointer;
       }
 
       .button:hover {
-          background: #e0e7ff;
+          background: #e5e7ff;
           transform: scale(1.05);
       }
 
@@ -106,6 +108,12 @@
 
       #profile-actions-div {
           padding-bottom: 1rem;
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          flex-wrap: wrap;          
+          margin-top: 1.5rem;
+          margin-bottom: 1.5rem;
       }
 
       .profile-container {
@@ -241,16 +249,17 @@
 {% block content %}
     <div class="container">
         <h1 class="account-h1">{{ user.username }} account page</h1>
-        <p>Name: {{ user.first_name }}</p>
-        <p>Username: {{ user.username }}</p>
+        <p><strong>Name</strong>: {{ user.first_name }}</p>
+        <p><strong>Username</strong>: {{ user.username }}</p>
         {% if request.user.id == user.id %}
-            <p>Email: {{ user.email }}</p>
-            <p>Account type: {{ user.user_type }}</p>
+            <p><strong>Email</strong>: {{ user.email }}</p>
+            <p><strong>Account type</strong>: {{ user.user_type }}</p>
         {% endif %}
-        <p>Bio: {{ user.user_bio }}</p>
-        <p>Sustainability interests:
+        <p><strong>Bio</strong>: {{ user.user_bio }}</p>
+        <p><strong>Last login</strong>: {{ user.last_login }}</p>:
+        <p><strong>Sustainability interests</strong>:
             {% for value in user.user_interests %}
-                {{ value }}{% if not loop.last %}, {% endif %}
+                {{ value }}{% if not forloop.last %}, {% endif %}{% if forloop.last %}. {% endif %}
             {% endfor %}
         </p>
         {% if user.profile_picture %}
@@ -264,10 +273,10 @@
         {% if request.user.id == user.id %}
             <div id="profile-actions-div">
                 <a href="{% url 'upload_profile_picture' %}" class="button">Upload Profile Picture</a>
-                <a href="{% url 'account_logout' %}" class="logout button">Logout</a>
                 <a href="{% url 'inbox' %}" class="button">Inbox</a>
                 <a href="{% url 'user_list' %}" class="button">Message Users</a>
                 <a href="{% url 'edit_account' %}" class="button">Edit Account</a>
+                <a href="{% url 'account_logout' %}" class="logout button">Logout</a>
                 <a href="#" class="button" id="delete_button" onclick="openModal('deleteModal')">Delete Account</a>
                 {% if user.user_type == "moderator" %}
                     <a href="{% url 'moderator_settings' %}" class="button">Moderator Settings</a>

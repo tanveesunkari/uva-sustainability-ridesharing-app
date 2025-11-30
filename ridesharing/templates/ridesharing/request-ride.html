@@ -111,4 +111,36 @@
     </div>
 {% endblock %}
 
-{% block scripts %}{% endblock %}
+{% block scripts %}
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const dtInput = document.getElementById('{{ form.departure_time_request.id_for_label }}');
+        const form = document.getElementById('request_ride_form');
+
+        if (!dtInput || !form) return;
+
+        function setMinToNow() {
+            const now = new Date();
+            const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+            const iso = local.toISOString().slice(0, 16); // YYYY-MM-DDTHH:MM
+
+            dtInput.min = iso;
+        }
+
+        setMinToNow();
+
+        form.addEventListener('submit', function (e) {
+            if (!dtInput.value) return;
+
+            const chosen = new Date(dtInput.value);
+            const now = new Date();
+
+            if (chosen < now) {
+                e.preventDefault();
+                alert('Departure time must be in the future.');
+                dtInput.focus();
+            }
+        });
+    });
+    </script>
+{% endblock %}
