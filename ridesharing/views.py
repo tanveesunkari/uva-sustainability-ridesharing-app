@@ -1,9 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Ride, RideRequest
-
-from .models import Ride, RidePassenger
+from .models import Ride, RideRequest, RidePassenger
 
 from ridesharing.forms import CreateRideForm, RequestRideForm
 
@@ -66,15 +64,21 @@ def my_rides(request):
         action = request.POST.get("action")
         passenger_id = request.POST.get("passenger_id")
         passenger = RidePassenger.objects.get(pk=passenger_id)
+        ride = passenger.ride
 
         if action == "accept":
-            passenger.status = "accepted"
-            passenger.save()
+            accepted = ride.accepted_passengers(passenger)
+            if accepted:
+                messages.success(request, "Your passenger has been accepted.")
+            else:
+                messages.error(request, "Your passenger has been declined.")
         elif action == "reject":
             passenger.status = "rejected"
             passenger.save()
+            messages.success(request, "Your passenger has been rejected.")
         elif action == "remove":
             # Going to remove the passenger from passengers
+            passenger.status = "removed"
             passenger.delete()
 
     return render(request,"ridesharing/my-rides.html",{"created_rides": created_rides,"joined_rides": joined_rides,},)

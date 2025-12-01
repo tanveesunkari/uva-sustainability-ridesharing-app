@@ -1,3 +1,5 @@
+from socket import send_fds
+
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -23,6 +25,31 @@ class Ride(models.Model):
     #count number how accepted passengers
     def num_accepted_passengers(self):
         return self.passengers.filter(status="accepted").count()
+
+    def has_space(self):
+        #returns true if this ride still has room for more passengers
+        return self.capacity > self.num_accepted_passengers()
+
+    def reject_remaining(self):
+        #when capacity is reached, mark the rest of pending passengers as rejected
+        pending = self.passengers.filter(status="pending")
+        for passenger in pending:
+            passenger.status = "rejected"
+            passenger.save()
+            #do we have a notification system to trigger for this?
+
+    def accepted_passengers(self, rider: "RidePassenger"):
+        #try accepting this passenger and return true if worked, false if full
+        if self.has_space():
+            rider.status = "accepted"
+            rider.save()
+
+            #if last spot was filled, auto reject remaining:
+            if not self.has_space():
+                self.reject_remaining()
+
+            return True
+        return False
 
     def __str__(self):
         creator_name = self.creator_ride.username if self.creator_ride else "N/A"
