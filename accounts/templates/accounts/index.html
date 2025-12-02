@@ -682,6 +682,31 @@
         background: #ffffff;
         border-color: #e5e7eb;
       }
+
+      /* ==== Notifications Panel ==== */
+      #notification-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 320px;
+        height: 100vh;
+        background: #ffffff;
+        border-left: 1px solid #d1d5db;
+        padding: 1rem;
+        overflow-y: auto;
+        z-index: 60;
+        transform: translateX(100%);
+        transition: transform 0.35s ease, opacity 0.25s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        opacity: 0;
+        box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+      }
+      #notification-panel.active {
+        transform: translateX(0);
+        opacity: 1;
+      }
     </style>
   </head>
 
@@ -703,6 +728,19 @@
         </nav>
 
         <div class="top-nav-right">
+          <a id="notification-bell" href="javascript:void(0)" onclick="toggleNotificationPanel()">
+            {% if unread_count %}
+              <img src="{% static 'images/notification-bell-alert.svg' %}"
+                   alt="Notifications"
+                   style="width: 22px; height: 22px; display: block; filter: invert()"
+              />
+            {% else %}
+                <img src="{% static 'images/default-notification-bell.svg' %}"
+                     alt="Notifications"
+                     style="width: 22px; height: 22px; display: block; filter: invert();"
+                />
+            {% endif %}
+          </a>
           <a href="{% url 'home' pk=user.id %}">
             <div class="avatar">
               {% if user.profile_picture %}
@@ -740,16 +778,24 @@
               <button type="submit" class="bg-picker-button">Save</button>
             </form>
           </div>
-      {% if unread_count %}
-        <div>
-          <a class="bg-picker-button" style="border: solid white 1px" href="/messaging/inbox/">
-            Unread Messages:
-            {% live_notify_badge badge_class="badge" %}
-          </a>
-        </div>
-      {% endif %}
       </div>
-
+      <div id="notification-panel">
+          <h2>Notifications:</h2>
+          {% with user.notifications.unread as unread_list %}
+              {% if unread_list %}
+                  <ul>
+                    {% for notif in unread_list %}
+                        <li>
+                            {{ notif.verb }}
+                            {% if notif.timestamp %}<br><small>{{ notif.timestamp }}</small>{% endif %}
+                        </li>
+                    {% endfor %}
+                  </ul>
+              {% else %}
+                  <p>No new notifications</p>
+              {% endif %}
+          {% endwith %}
+      </div>
       <div class="grid-layout">
         <!-- Created rides -->
         <section class="section-card">
@@ -1233,16 +1279,6 @@
           <h1 class="login-title">CS3240 Ridesharing App Login Page</h1>
           <p class="login-subtitle">Please log in to continue</p>
           <a href="{% provider_login_url 'google' %}">
-            <!--
-            <div class="google-btn">
-              <img
-                class="google-icon"
-                src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg"
-                alt="Google Logo"
-              />
-              <span>Sign in with Google</span>
-            </div>
-            -->
               <button class="gsi-material-button">
                   <div class="gsi-material-button-state"></div>
                   <div class="gsi-material-button-content-wrapper">
@@ -1274,6 +1310,13 @@
       function closeModal(id) {
         const el = document.getElementById(id);
         if (el) el.classList.add("hidden");
+      }
+
+      function toggleNotificationPanel() {
+          let notificationPanel = document.getElementById("notification-panel");
+          if (!notificationPanel) return;
+
+          notificationPanel.classList.toggle('active');
       }
     </script>
     <script src="{% static 'notifications/notify.js' %}" type="text/javascript"></script>
