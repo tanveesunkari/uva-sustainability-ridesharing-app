@@ -162,6 +162,49 @@
         transform: translateX(0);
         opacity: 1;
       }
+
+      /* ==== Notification Cards  ==== */
+      .notification-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 0.75rem 1rem;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .notification-verb {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #111827;
+      }
+
+      .notification-timestamp {
+        font-size: 0.75rem;
+        color: #6b7280;
+      }
+
+      .notification-actions {
+          display: flex;
+          justify-content: flex-end;
+      }
+
+      .notification-btn {
+        font-size: 0.7rem;
+        font-weight: 500;
+        border-radius: 999px;
+        border: none;
+        padding: 0.3rem 0.9rem;
+        background: #020617;
+        color: #ffffff;
+        cursor: pointer;
+        transition: background 0.18s ease;
+      }
+      .notification-btn:hover {
+        background: #111827;
+      }
       {% block head %}{% endblock %}
     </style>
 </head>
@@ -183,7 +226,7 @@
         </nav>
 
         <div class="top-nav-right">
-          <a id="notification-bell" href="javascript:void(0)" onclick="toggleNotificationPanel()">
+          <a id="notification-bell" href="javascript:void(0)">
             {% if unread_count %}
               <img src="{% static 'images/notification-bell-alert.svg' %}"
                    alt="Notifications"
@@ -212,31 +255,53 @@
     {% endif %}
     <main>
         <div id="notification-panel">
-        <h2>Notification Center</h2>
+          <h2>Notification Center</h2>
           {% with user.notifications.unread as unread_list %}
             {% if unread_list %}
-              <ul>
-                {% for notif in unread_list %}
-                  <li>
+              {% for notif in unread_list %}
+                <div class="notification-card">
+                  <div class="notification-verb">
                     {{ notif.verb }}
-                      {% if notif.timestamp %}<br><small>{{ notif.timestamp }}</small>{% endif %}
-                  </li>
-                {% endfor %}
-              </ul>
+                  </div>
+                  {% if notif.timestamp %}
+                  <div class="notification-timestamp">
+                    {{ notif.timestamp }}
+                  </div>
+                  {% endif %}
+                  <div class="notification-actions">
+                    <form method="post" action="{% url "clear_notification" notif.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="redirect" value="inbox">
+                      <button type="submit" class="notification-btn">Clear Notification</button>
+                    </form>
+                  </div>
+                </div>
+              {% endfor %}
             {% else %}
               <p>No new notifications</p>
             {% endif %}
           {% endwith %}
-        </div>
+      </div>
         {% block content %}{% endblock %}
     </main>
     <script>
+        const notificationPanel = document.getElementById("notification-panel");
+        const notificationBell = document.getElementById("notification-bell");
+        notificationBell.addEventListener('click', function(event) {
+            event.stopPropagation();
+            toggleNotificationPanel();
+        })
+        document.addEventListener("click", function (event) {
+            if (notificationPanel.classList.contains("active")
+                && !notificationPanel.contains(event.target)
+                && !notificationBell.contains(event.target))
+            {
+                notificationPanel.classList.remove("active");
+            }
+        });
         function toggleNotificationPanel() {
-          let notificationPanel = document.getElementById("notification-panel");
-          if (!notificationPanel) return;
-
-          notificationPanel.classList.toggle('active');
-      }
+            notificationPanel.classList.toggle('active');
+        }
     </script>
     {% block scripts %}{% endblock %}
 </body>

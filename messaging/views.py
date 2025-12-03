@@ -1,7 +1,9 @@
 from django.contrib.contenttypes.models import ContentType
+from django.http import HttpResponseBadRequest
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
+from notifications.models import Notification
 from notifications.signals import notify
 from .models import Message
 from django.db.models import Q, OuterRef, Subquery
@@ -82,3 +84,17 @@ def conversation_view(request, username):
         'other_user': other_user,
         'messages': messages,
     })
+
+@login_required
+def clear_notification(request, pk):
+    if request.method == "POST":
+        notification = Notification.objects.get(pk=pk, recipient=request.user)
+        notification.mark_as_read()
+        notification.save()
+
+        redirect_link = request.POST.get("redirect")
+        if redirect_link == "inbox":
+            return redirect("inbox")
+        return redirect("index")
+    else:
+        return HttpResponseBadRequest("error clearing the notification")

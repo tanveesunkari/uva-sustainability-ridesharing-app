@@ -1,7 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseBadRequest
 from django.shortcuts import render, redirect, get_object_or_404
+from notifications.models import Notification
+
 from .models import Ride, RideRequest, RidePassenger
+from notifications.signals import notify
 
 from ridesharing.forms import CreateRideForm, RequestRideForm
 
@@ -70,16 +74,24 @@ def my_rides(request):
             accepted = ride.accepted_passengers(passenger)
             if accepted:
                 messages.success(request, "Your passenger has been accepted.")
+                notify.send(request.user, recipient=passenger.user,
+                            verb=f"You have been accepted as a passenger for {request.user.username}'s ride to {ride.ending_location_ride}.")
             else:
                 messages.error(request, "Your passenger has been declined.")
+                notify.send(request.user, recipient=passenger.user,
+                            verb=f"You have been declined as a passenger for {request.user.username}'s ride to {ride.ending_location_ride}.")
         elif action == "reject":
             passenger.status = "rejected"
             passenger.save()
             messages.success(request, "Your passenger has been rejected.")
+            notify.send(request.user, recipient=passenger.user,
+                        verb=f"You have been rejected as a passenger for {request.user.username}'s ride to {ride.ending_location_ride}.")
         elif action == "remove":
             # Going to remove the passenger from passengers
             passenger.status = "removed"
             passenger.delete()
+            notify.send(request.user, recipient=passenger.user,
+                        verb=f"You have been removed as a passenger for {request.user.username}'s ride to {ride.ending_location_ride}.")
 
     return render(request,"ridesharing/my-rides.html",{"created_rides": created_rides,"joined_rides": joined_rides,},)
 
@@ -89,6 +101,8 @@ def join_ride(request, ride_id):
     ride = get_object_or_404(Ride, pk=ride_id)
     if request.method == "POST":
         RidePassenger.objects.get_or_create(ride=ride, user=request.user, defaults={"status": "pending"})
+        notify.send(request.user, recipient=ride.creator_ride,
+                    verb=f"{request.user.username} has requested to join your ride to {ride.ending_location_ride}.")
         return redirect("my_rides") #function name
     return render(request, "ridesharing/join_ride.html", {"ride": ride})
 
@@ -159,7 +173,18 @@ def delete_request(request, pk):
 
     return redirect_back(request)
 
+@login_required
+def clear_notification(request, pk):
+    if request.method == "POST":
+        notification = Notification.objects.get(pk=pk, recipient=request.user)
+        notification.mark_as_read()
+        notification.save()
 
-
-
-
+        '''
+        redirect_link = request.POST.get("redirect")
+        if redirect_link == "home":
+            return redirect("home", pk=request.user.pk)
+        '''
+        return redirect("index")
+    else:
+        return HttpResponseBadRequest("error clearing the notification")

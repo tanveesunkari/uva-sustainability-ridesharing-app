@@ -1,9 +1,10 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseRedirect, HttpResponseBadRequest
 from django.contrib.auth import login, logout, authenticate, get_user_model
 from django.urls import reverse
 from django.contrib import messages
+from notifications.models import Notification
 
 from ridesharing.models import Ride, RideRequest
 from .models import Profile
@@ -122,3 +123,17 @@ def upload_profile_picture(request):
         else:
             messages.error(request, "No file selected.")
     return render(request, 'accounts/upload_profile_picture.html')
+
+@login_required
+def clear_notification(request, pk):
+    if request.method == "POST":
+        notification = Notification.objects.get(pk=pk, recipient=request.user)
+        notification.mark_as_read()
+        notification.save()
+
+        redirect_link = request.POST.get("redirect")
+        if redirect_link == "home":
+            return redirect("home", pk=request.user.pk)
+        return redirect("index")
+    else:
+        return HttpResponseBadRequest("error clearing the notification")
