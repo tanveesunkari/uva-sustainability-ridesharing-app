@@ -3,41 +3,72 @@
 {% block title %}Conversation with {{ other_user.username }}{% endblock %}
 
 {% block head %}
-    body {background:#f7f9fc;}
+    body {background:#f7f9fc; min-height: 90vh; }
     main { font-family: "Inter", sans-serif; }
-    .chat-box { max-width:600px; margin:2rem auto; background:white; padding:1.5rem;
-                border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+    .main-window {
+        max-width:600px; margin:2rem auto; background:white; padding:1.5rem;
+                border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.1);
+                max-height: 80vh;
+    }
+    .chat-box { max-width:600px; margin:2rem auto; background:white; padding:1.5rem; padding-bottom: 0;
+                border-radius:12px; max-height: 50vh; overflow-y: scroll;}
     .msg { margin-bottom:1rem; padding:0.5rem 1rem; border-radius:10px; max-width:70%; }
     .me   { background:#dbeafe; margin-left:auto; text-align:right; }
     .them { background:#f1f4fb; text-align:left; }
     small { display:block; color:#666; font-size:0.8rem; margin-top:0.25rem; }
     form { display:flex; margin-top:1rem; }
     textarea { flex:1; border-radius:8px; border:1px solid #ccc; padding:0.5rem; }
-    button { margin-left:0.5rem; border:none; border-radius:8px;
-             background:#3b82f6; color:white; padding:0.5rem 1rem; cursor:pointer; }
+
+    button {
+        margin-left: 0.5rem;
+        border: none;
+        border-radius: 8px;
+        background: black;
+        color: white;
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+        transition: 0.25s ease;
+    }
+    button:hover {
+        transform: scale(1.025);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    {# Messages scroll bar will always remain visible #}
+    ::-webkit-scrollbar {
+        -webkit-appearance: none;
+        width: 7px;
+    }
+    ::-webkit-scrollbar-thumb {
+        border-radius: 4px;
+        background-color: rgba(0,0,0,.5);
+        -webkit-box-shadow: 0 0 1px rgba(255,255,255,.5);
+    }
 {% endblock %}
 
 {% block content %}
-    <div class="chat-box">
+    <div class="main-window">
     <h2>Conversation with {{ other_user.username }}</h2>
-    {% for m in messages %}
-      <div class="msg {% if m.sender == request.user %}me{% else %}them{% endif %}">
-        {{ m.content }}
-        <small>{{ m.sender.username }} — {{ m.timestamp }}</small>
+    <div class="chat-box" id="scroll-div">
+        <div class="msg-div">
+            {% for m in messages %}
+              <div class="msg {% if m.sender == request.user %}me{% else %}them{% endif %}">
+                {{ m.content }}
+                <small>{{ m.sender.username }} — {{ m.timestamp }}</small>
+              </div>
+            {% empty %}
+              <p>No messages yet.</p>
+            {% endfor %}
       </div>
-    {% empty %}
-      <p>No messages yet.</p>
-    {% endfor %}
-
-    <form method="post">
-      {% csrf_token %}
-        <label for="message_content"></label>
-        <textarea id="message_content" name="content" rows="2" placeholder="Type a message..."></textarea>
-        <button id="submit_message" type="submit">Send</button>
-    </form>
-
-    <p><a href="{% url 'inbox' %}">← Back to Inbox</a></p>
-  </div>
+      </div>
+        <form method="post">
+          {% csrf_token %}
+            <label for="message_content"></label>
+            <textarea id="message_content" name="content" rows="2" placeholder="Type a message..."></textarea>
+            <button id="submit_message" type="submit">Send</button>
+        </form>
+        <p><a href="{% url 'inbox' %}">← Back to Inbox</a></p>
+    </div>
 {% endblock %}
 
 {% block scripts %}
@@ -50,48 +81,14 @@
                 document.getElementById("submit_message").click();
             }
         })
+
+        //Reload page at bottom of chat history
+        window.onload = function() {
+            const scrollDiv = document.getElementById("scroll-div");
+            if (scrollDiv) {
+                scrollDiv.scrollTop = scrollDiv.scrollHeight;
+            }
+        }
+
     </script>
 {% endblock %}
-
-<!--
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Conversation with {{ other_user.username }}</title>
-  <style>
-    body { font-family: "Inter", sans-serif; background:#f7f9fc; }
-    .chat-box { max-width:600px; margin:2rem auto; background:white; padding:1.5rem;
-                border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,0.1); }
-    .msg { margin-bottom:1rem; padding:0.5rem 1rem; border-radius:10px; max-width:70%; }
-    .me   { background:#dbeafe; margin-left:auto; text-align:right; }
-    .them { background:#f1f4fb; text-align:left; }
-    small { display:block; color:#666; font-size:0.8rem; margin-top:0.25rem; }
-    form { display:flex; margin-top:1rem; }
-    textarea { flex:1; border-radius:8px; border:1px solid #ccc; padding:0.5rem; }
-    button { margin-left:0.5rem; border:none; border-radius:8px;
-             background:#3b82f6; color:white; padding:0.5rem 1rem; cursor:pointer; }
-  </style>
-</head>
-<body>
-  <div class="chat-box">
-    <h2>Conversation with {{ other_user.username }}</h2>
-    {% for m in messages %}
-      <div class="msg {% if m.sender == request.user %}me{% else %}them{% endif %}">
-        {{ m.content }}
-        <small>{{ m.sender.username }} — {{ m.timestamp }}</small>
-      </div>
-    {% empty %}
-      <p>No messages yet.</p>
-    {% endfor %}
-
-    <form method="post">
-      {% csrf_token %}
-      <textarea name="content" rows="2" placeholder="Type a message..."></textarea>
-      <button type="submit">Send</button>
-    </form>
-
-    <p><a href="{% url 'inbox' %}">← Back to Inbox</a></p>
-  </div>
-</body>
-</html>
