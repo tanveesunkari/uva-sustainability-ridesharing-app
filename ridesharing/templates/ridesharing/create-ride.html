@@ -73,6 +73,12 @@
       button:active {
           transform: scale(1);
       }
+
+    .optional {
+        font-size: 0.75rem;
+        font-style: italic;
+        color: #555;
+    }
 {% endblock %}
 
 {% block content %}
@@ -103,15 +109,17 @@
                 {{ form.departure_time_ride }}
             </div>
             <div>
-                <label for="{{ form.description_ride.id_for_label }}">Brief ride description</label>
+                <label for="{{ form.description_ride.id_for_label }}">
+                    Brief ride description <span class="optional">(optional)</span>
+                </label>
                 {{ form.description_ride }}
             </div>
-
             <div>
-                <label for="{{ form.ride_image.id_for_label }}">Upload ride photo</label>
+                <label for="{{ form.ride_image.id_for_label }}">
+                    Upload ride photo <span class="optional">(optional)</span>
+                </label>
                 {{ form.ride_image }}
             </div>
-
             <div>
                 <label for="{{ form.capacity.id_for_label }}">Passenger capacity</label>
                 {{ form.capacity }}

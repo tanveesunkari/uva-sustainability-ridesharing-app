@@ -71,6 +71,12 @@
       button:active {
           transform: scale(1);
       }
+
+      .optional {
+        font-size: 0.75rem;
+        font-style: italic;
+        color: #555;
+      }
 {% endblock %}
 
 {% block content %}
@@ -101,7 +107,9 @@
                 {{ form.departure_time_request }}
             </div>
             <div>
-                <label for="{{ form.description_request.id_for_label }}">Brief ride description</label>
+                <label for="{{ form.description_request.id_for_label }}">
+                    Brief ride description <span class="optional">(optional)</span>
+                </label>
                 {{ form.description_request }}
             </div>
             <div>
