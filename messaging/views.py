@@ -21,9 +21,13 @@ def inbox(request):
 
 @login_required
 def send_message(request, recipient_id):
-    """Send a message to another user or redirect to existing conversation."""
+    """Send a message to another user or redirect to existing conversation.
+    Change: Only route to conversation view.
+    """
     recipient = get_object_or_404(User, id=recipient_id)
+    return redirect("conversation_view", username=recipient.username)
 
+    '''
     #Check if there’s already a conversation between these two users
     existing_messages = Message.objects.filter(
         Q(sender=request.user, recipient=recipient) |
@@ -43,6 +47,7 @@ def send_message(request, recipient_id):
             return redirect('conversation_view', username=recipient.username)
 
     return render(request, 'messaging/send_message.html', {'recipient': recipient})
+    '''
 
 @login_required
 def user_list(request):
