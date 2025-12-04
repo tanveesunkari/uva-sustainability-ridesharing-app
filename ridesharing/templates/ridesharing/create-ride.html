@@ -79,50 +79,77 @@
         font-style: italic;
         color: #555;
     }
+
+    .error-display {
+        font-size: 0.9rem;
+        font-style: italic;
+        color: red;
+    }
 {% endblock %}
 
 {% block content %}
     <div class="container">
         <h1 class="create-ride-h1">Create Ride</h1>
-
-        {% if form.errors %}
-            {% for field, errors in form.errors.items %}
-                {% for error in errors %}
-                    <p class="error">{{ error }}</p>
-                {% endfor %}
-            {% endfor %}
-        {% endif %}
-
         <form id="create_ride_form" method="post" enctype="multipart/form-data" novalidate>
             {% csrf_token %}
 
             <div>
                 <label for="{{ form.starting_location_ride.id_for_label }}">Departure location</label>
                 {{ form.starting_location_ride }}
+                {% if form.starting_location_ride.errors %}
+                    {% for error in form.starting_location_ride.errors %}
+                        <span class="error-display">{{ error|escape }}</span>
+                    {% endfor %}
+                {% endif %}
             </div>
             <div>
                 <label for="{{ form.ending_location_ride.id_for_label }}">Destination</label>
                 {{ form.ending_location_ride }}
+                {% if form.ending_location_ride.errors %}
+                    {% for error in form.ending_location_ride.errors %}
+                        <span class="error-display">{{ error|escape }}</span>
+                    {% endfor %}
+                {% endif %}
             </div>
             <div>
                 <label for="{{ form.departure_time_ride.id_for_label }}">Departure time</label>
                 {{ form.departure_time_ride }}
+                {% if form.departure_time_ride.errors %}
+                    {% for error in form.departure_time_ride.errors %}
+                        <span class="error-display">{{ error|escape }}</span>
+                    {% endfor %}
+                {% endif %}
             </div>
             <div>
                 <label for="{{ form.description_ride.id_for_label }}">
                     Brief ride description <span class="optional">(optional)</span>
                 </label>
                 {{ form.description_ride }}
+                {% if form.description_ride.errors %}
+                    {% for error in form.description_ride.errors %}
+                        <span class="error-display">{{ error|escape }}</span>
+                    {% endfor %}
+                {% endif %}
             </div>
             <div>
                 <label for="{{ form.ride_image.id_for_label }}">
                     Upload ride photo <span class="optional">(optional)</span>
                 </label>
                 {{ form.ride_image }}
+                {% if form.ride_image.errors %}
+                    {% for error in form.ride_image.errors %}
+                        <span class="error-display">{{ error|escape }}</span>
+                    {% endfor %}
+                {% endif %}
             </div>
             <div>
                 <label for="{{ form.capacity.id_for_label }}">Passenger capacity</label>
                 {{ form.capacity }}
+                {% if form.capacity.errors %}
+                    {% for error in form.capacity.errors %}
+                        <span class="error-display">{{ error|escape }}</span>
+                    {% endfor %}
+                {% endif %}
             </div>
 
             <div>
