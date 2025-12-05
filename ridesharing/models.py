@@ -1,7 +1,7 @@
 from socket import send_fds
 
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 
 # Create your models here.
@@ -20,7 +20,7 @@ class Ride(models.Model):
 
     #drivers can accept default 3 passengers unless they indicate they want more
     # min value now set to 1 so that rides cannot be created with 0 capacity
-    capacity = models.PositiveIntegerField(default=3, validators=[MinValueValidator(1)])
+    capacity = models.IntegerField(default=3, validators=[MinValueValidator(1), MaxValueValidator(20)])
 
     #count number how accepted passengers
     def num_accepted_passengers(self):
