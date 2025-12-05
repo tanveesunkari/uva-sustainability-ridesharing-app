@@ -40,6 +40,10 @@
         font-size: 0.8rem;
         color: #b91c1c;
     }
+
+    .description {
+        word-wrap: break-word;
+    }
 {% endblock %}
 
 {% block content %}
@@ -51,7 +55,7 @@
             <div id="ride-info">
                 <strong>{{ ride.starting_location_ride }} → {{ ride.ending_location_ride }}</strong><br>
                 Date: {{ ride.departure_time_ride|date:"M d, Y g:i a" }}<br>
-                {{ ride.description_ride }}
+                <p class="description">{{ ride.description_ride }}</p>
             </div>
             <div id="passenger-management">
                 {% for passenger in ride.passengers.all %}

@@ -9,7 +9,7 @@ class Ride(models.Model):
     starting_location_ride = models.CharField(max_length=200, blank=False, null=False) #False values are saying that this field is required
     ending_location_ride = models.CharField(max_length=200, blank=False, null=False)
     departure_time_ride = models.DateTimeField(blank=False, null=False)
-    description_ride = models.TextField(blank=True, null=False) #description can be blank but not null
+    description_ride = models.TextField(blank=True, null=False, max_length=500) #description can be blank but not null
     creator_ride = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_rides',related_query_name='created_ride', db_index=True)
     #add any other attributes needed for a ride here
 
@@ -59,7 +59,7 @@ class RideRequest(models.Model):
     starting_location_request = models.CharField(max_length=200, blank=False, null=False) #False values are saying that this field is required
     ending_location_request = models.CharField(max_length=200, blank=False, null=False)
     departure_time_request = models.DateTimeField(blank=False, null=False)
-    description_request = models.TextField(blank=True, null=False) #description can be blank but not null
+    description_request = models.TextField(blank=True, null=False, max_length=500) #description can be blank but not null
     creator_request = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_rides_requests',related_query_name='created_ride_request', db_index=True)
     #add any other attributes needed for a ride here
 

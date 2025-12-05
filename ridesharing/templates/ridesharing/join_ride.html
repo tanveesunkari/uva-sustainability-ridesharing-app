@@ -26,6 +26,10 @@
             transition: all 0.2s ease;
         }
         button:hover { background: #333; }
+
+        .description{
+            word-wrap: break-word;
+        }
     </style>
 </head>
 <body>
@@ -34,7 +38,7 @@
     <p><strong>From:</strong> {{ ride.starting_location_ride }}</p>
     <p><strong>To:</strong> {{ ride.ending_location_ride }}</p>
     <p><strong>Date:</strong> {{ ride.departure_time_ride|date:"M d, Y g:i a" }}</p>
-    <p><strong>Description:</strong> {{ ride.description_ride }}</p>
+    <p class="description"><strong>Description:</strong> {{ ride.description_ride }}</p>
 
     <form method="POST">
         {% csrf_token %}
