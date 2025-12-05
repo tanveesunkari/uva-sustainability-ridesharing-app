@@ -180,11 +180,7 @@ def clear_notification(request, pk):
         notification.mark_as_read()
         notification.save()
 
-        '''
         redirect_link = request.POST.get("redirect")
-        if redirect_link == "home":
-            return redirect("home", pk=request.user.pk)
-        '''
-        return redirect("index")
+        return redirect(redirect_link)
     else:
         return HttpResponseBadRequest("error clearing the notification")

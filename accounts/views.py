@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.contrib.contenttypes.models import ContentType
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse, HttpResponseRedirect, HttpResponseBadRequest
 from django.contrib.auth import login, logout, authenticate, get_user_model
@@ -74,11 +75,8 @@ def setup(request):
 def delete_account(request):
     if request.method == "POST":
         form = DeleteAccountForm(request.POST, instance=request.user)
-        #SHOULD PROBABLY ADD A CHECK TO ENSURE THE CORRECT ACCOUNT IS BEING DELETED
-            #COULD BE THE CASE SOMEONE COULD ACCESS PAGE W/O BEING THE INTENDED USER
         if form.is_valid():
             user = request.user
-            logout(request)
 
             rides = Ride.objects.filter(creator_ride=user) #get all rides this user created
             for ride in rides:
@@ -87,6 +85,12 @@ def delete_account(request):
             for ride_request in ride_requests:
                 ride_request.delete()
 
+            ct = ContentType.objects.get_for_model(request.user)
+            notifs = Notification.objects.filter(actor_content_type=ct, actor_object_id=request.user.pk)
+            for notif in notifs:
+                notif.delete()
+
+            logout(request)
             user.delete() #delete account of user who pressed button
             return redirect("index")
     else:
@@ -132,8 +136,6 @@ def clear_notification(request, pk):
         notification.save()
 
         redirect_link = request.POST.get("redirect")
-        if redirect_link == "home":
-            return redirect("home", pk=request.user.pk)
-        return redirect("index")
+        return redirect(redirect_link)
     else:
         return HttpResponseBadRequest("error clearing the notification")

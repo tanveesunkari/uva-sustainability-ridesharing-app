@@ -98,8 +98,6 @@ def clear_notification(request, pk):
         notification.save()
 
         redirect_link = request.POST.get("redirect")
-        if redirect_link == "inbox":
-            return redirect("inbox")
-        return redirect("index")
+        return redirect(redirect_link)
     else:
         return HttpResponseBadRequest("error clearing the notification")
