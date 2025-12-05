@@ -356,6 +356,7 @@
         font-size: 0.82rem;
         line-height: 1.5;
         color: #111827;
+        word-wrap: break-word;
       }
 
       .ride-actions {
@@ -942,7 +943,7 @@
                 >
                   {% if ride.num_accepted_passengers != ride.capacity %}
                   <a href="{% url 'join_ride' ride.id %}" class="btn btn-primary"
-                  >I want this ride</a
+                  >Request to join ride</a
                   >
                   {% endif %}
                 {% endif %}

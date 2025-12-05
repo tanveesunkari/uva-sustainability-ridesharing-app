@@ -1,7 +1,7 @@
 {% extends 'accounts/nav-base.html' %}
 {% load socialaccount %}
 
-{% block title %}Google Login{% endblock %}
+{% block title %}Your Account{% endblock %}
 {% block head %}
       :root {
         --danger: #dc2626;
@@ -25,7 +25,8 @@
           box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
           display: flex;
           flex-direction: column;
-          align-items: center;
+          align-items: stretch;
+          max-width: 55%;
       }
 
       .account-h1 {
@@ -243,6 +244,10 @@
         padding: 0.35rem 0.9rem;
         font-size: 0.7rem;
       }
+
+      .user-bio {
+        word-wrap: break-word;
+      }
 {% endblock %}
 
 {% block content %}
@@ -254,7 +259,7 @@
             <p><strong>Email</strong>: {{ user.email }}</p>
             <p><strong>Account type</strong>: {{ user.user_type }}</p>
         {% endif %}
-        <p><strong>Bio</strong>: {{ user.user_bio }}</p>
+        <p class="user-bio"><strong>Bio</strong>: {{ user.user_bio }}</p>
         <p><strong>Last login</strong>: {{ user.last_login }}</p>:
         <p><strong>Sustainability interests</strong>:
             {% for value in user.user_interests %}
@@ -272,8 +277,11 @@
         {% if request.user.id == user.id %}
             <div id="profile-actions-div">
                 <a href="{% url 'upload_profile_picture' %}" class="button">Upload Profile Picture</a>
+                {% comment %}
+                Commenting out these buttons because functionality is in nav-bar
                 <a href="{% url 'inbox' %}" class="button">Inbox</a>
                 <a href="{% url 'user_list' %}" class="button">Message Users</a>
+                {% endcomment %}
                 <a href="{% url 'edit_account' %}" class="button">Edit Account</a>
                 <a href="{% url 'account_logout' %}" class="logout button">Logout</a>
                 <a href="#" class="button" id="delete_button" onclick="openModal('deleteModal')">Delete Account</a>
