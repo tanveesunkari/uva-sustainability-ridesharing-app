@@ -99,7 +99,7 @@ def delete_account(request):
 
 def moderator_settings(request):
     # creating a list of users for the moderator view
-    user_list = User.objects.all().order_by('first_name')
+    user_list = User.objects.all().order_by('username')
     context = {"users": user_list}
     return render(request, "accounts/moderator-settings.html", context) #moderator control panel for special functions
 

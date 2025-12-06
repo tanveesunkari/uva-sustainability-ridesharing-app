@@ -937,22 +937,7 @@
               {% endif %}
 
               <div class="ride-actions">
-                {% if ride.creator_ride.id == user.id %}
-                <button
-                  type="button"
-                  class="btn btn-outline"
-                  onclick="openModal('edit-ride-{{ ride.id }}')"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-danger"
-                  onclick="openModal('delete-ride-{{ ride.id }}')"
-                >
-                  Delete
-                </button>
-                {% else %}
+                {% if ride.creator_ride.id != user.id %}
                 <a
                   href="{% url 'send_message' ride.creator_ride.id %}"
                   class="btn btn-outline"
@@ -969,10 +954,26 @@
                   </button>
                 {% endif %}
                 {% endif %}
+                {% if ride.creator_ride.id == user.id or user.user_type == "moderator" %}
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  onclick="openModal('edit-ride-{{ ride.id }}')"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  onclick="openModal('delete-ride-{{ ride.id }}')"
+                >
+                  Delete
+                </button>
+                {% endif %}
               </div>
             </article>
 
-            {% if ride.creator_ride.id == user.id %}
+            {% if ride.creator_ride.id == user.id or user.user_type == "moderator"%}
             <!-- Edit Ride Modal -->
             <div id="edit-ride-{{ ride.id }}" class="modal-overlay hidden">
               <div class="modal-card">
@@ -1210,7 +1211,14 @@
               {% endif %}
 
               <div class="ride-actions">
-                {% if request.creator_request.id == user.id %}
+                {% if request.creator_request.id != user.id %}
+                <a
+                  href="{% url 'send_message' request.creator_request.id %}"
+                  class="btn btn-primary"
+                  >Message passenger</a
+                >
+                {% endif %}
+                {% if request.creator_request.id == user.id or user.user_type == "moderator"%}
                 <button
                   type="button"
                   class="btn btn-outline"
@@ -1225,17 +1233,11 @@
                 >
                   Delete
                 </button>
-                {% else %}
-                <a
-                  href="{% url 'send_message' request.creator_request.id %}"
-                  class="btn btn-primary"
-                  >Message passenger</a
-                >
                 {% endif %}
               </div>
             </article>
 
-            {% if request.creator_request.id == user.id %}
+            {% if request.creator_request.id == user.id or user.user_type == "moderator" %}
             <!-- Edit Request Modal -->
             <div
               id="edit-request-{{ request.id }}"

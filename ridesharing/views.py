@@ -109,7 +109,7 @@ def join_ride(request, ride_id):
 @login_required
 def edit_ride(request, pk):
     ride = get_object_or_404(Ride, pk=pk)
-    if ride.creator_ride != request.user:
+    if ride.creator_ride != request.user and request.user.user_type != "moderator":
         return redirect_back(request)
 
     if request.method == 'POST':
@@ -139,7 +139,7 @@ def edit_ride(request, pk):
 def delete_ride(request, pk):
     ride = get_object_or_404(Ride, pk=pk)
 
-    if ride.creator_ride != request.user:
+    if ride.creator_ride != request.user and request.user.user_type != "moderator":
         return redirect_back(request)
 
     if request.method == "POST":
@@ -151,7 +151,7 @@ def delete_ride(request, pk):
 def edit_request(request, pk):
     req = get_object_or_404(RideRequest, pk=pk)
 
-    if req.creator_request != request.user:
+    if req.creator_request != request.user and request.user.user_type != "moderator":
         return redirect_back(request)
 
     if request.method == "POST":
@@ -165,7 +165,7 @@ def edit_request(request, pk):
 def delete_request(request, pk):
     req = get_object_or_404(RideRequest, pk=pk)
 
-    if req.creator_request != request.user:
+    if req.creator_request != request.user and request.user.user_type != "moderator":
         return redirect_back(request)
 
     if request.method == "POST":
