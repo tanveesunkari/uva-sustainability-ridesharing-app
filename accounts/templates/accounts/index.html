@@ -827,10 +827,17 @@
             </form>
           </div>
       </div>
+
+      <!-- Notification Panel -->
       <div id="notification-panel">
           <h2>Notification Center</h2>
           {% with user.notifications.unread as unread_list %}
             {% if unread_list %}
+                <form method="post" action="{% url 'clear_all_notifications' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="redirect" value="index">
+                  <button type="submit" class="notification-btn">Clear All Notifications</button>
+                </form>
               {% for notif in unread_list %}
                 <div class="notification-card">
                   <div class="notification-verb">
@@ -855,6 +862,7 @@
             {% endif %}
           {% endwith %}
       </div>
+
       <div class="grid-layout">
         <!-- Created rides -->
         <section class="section-card">

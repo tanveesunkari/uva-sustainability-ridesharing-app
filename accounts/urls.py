@@ -16,4 +16,5 @@ urlpatterns = [
     path('upload-profile-picture/', views.upload_profile_picture, name='upload_profile_picture'),
     path("change-bg-color/", views.change_bg_color, name="change_bg_color"),
     path("notifications/<int:pk>/dismiss/", views.clear_notification, name="clear_notification"),
+    path("notifications/clear-all/", views.clear_all_notifications, name="clear_all_notifications"),
 ]

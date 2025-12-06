@@ -184,3 +184,15 @@ def clear_notification(request, pk):
         return redirect(redirect_link)
     else:
         return HttpResponseBadRequest("error clearing the notification")
+
+@login_required
+def clear_all_notifications(request):
+    if request.method == "POST":
+        notifications = Notification.objects.filter(recipient=request.user)
+        for notification in notifications:
+            notification.delete()
+
+        redirect_link = request.POST.get("redirect")
+        return redirect(redirect_link)
+    else:
+        return HttpResponseBadRequest("error clearing the notification")

@@ -114,6 +114,10 @@
         border-radius: 50%;
         display: inline-block;
       }
+
+      .no-wrap-text {
+        word-wrap: break-word;
+    }
 {% endblock %}
 
 {% block content %}
@@ -132,7 +136,7 @@
               {{ msg.sender.username }}
             </a>
             <br />
-            {{ msg.content }}
+            <p class="no-wrap-text">{{ msg.content }}</p>
             <small>{{ msg.timestamp }}</small>
           </div>
         {% endfor %}

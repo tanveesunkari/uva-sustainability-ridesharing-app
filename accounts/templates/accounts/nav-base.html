@@ -258,6 +258,11 @@
             <h2>Notification Center</h2>
           {% with user.notifications.unread as unread_list %}
             {% if unread_list %}
+              <form method="post" action="{% url 'clear_all_notifications' %}">
+                {% csrf_token %}
+                <input type="hidden" name="redirect" value="{{ request.get_full_path }}">
+                <button type="submit" class="notification-btn">Clear All Notifications</button>
+              </form>
               {% for notif in unread_list %}
                 <div class="notification-card">
                   <div class="notification-verb">

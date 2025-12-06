@@ -7,5 +7,5 @@ urlpatterns = [
     path('users/', views.user_list, name='user_list'),
     path('conversation/<str:username>/', views.conversation_view, name='conversation_view'),
     path("notifications/<int:pk>/dismiss/", views.clear_notification, name="clear_notification"),
-
+    path("notifications/clear-all/", views.clear_all_notifications, name="clear_all_notifications"),
 ]

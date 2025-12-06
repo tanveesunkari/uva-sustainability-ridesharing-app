@@ -11,5 +11,5 @@ urlpatterns = [
     path("requests/<int:pk>/edit/", views.edit_request, name="edit_request"),
     path("requests/<int:pk>/delete/", views.delete_request, name="delete_request"),
     path("notifications/<int:pk>/dismiss/", views.clear_notification, name="clear_notification"),
-
+    path("notifications/clear-all/", views.clear_all_notifications, name="clear_all_notifications"),
 ]

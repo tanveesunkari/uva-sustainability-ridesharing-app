@@ -132,8 +132,20 @@ def upload_profile_picture(request):
 def clear_notification(request, pk):
     if request.method == "POST":
         notification = Notification.objects.get(pk=pk, recipient=request.user)
-        notification.mark_as_read()
-        notification.save()
+        notification.delete()
+
+        redirect_link = request.POST.get("redirect")
+        return redirect(redirect_link)
+    else:
+        return HttpResponseBadRequest("error clearing the notification")
+
+
+@login_required
+def clear_all_notifications(request):
+    if request.method == "POST":
+        notifications = Notification.objects.filter(recipient=request.user)
+        for notification in notifications:
+            notification.delete()
 
         redirect_link = request.POST.get("redirect")
         return redirect(redirect_link)

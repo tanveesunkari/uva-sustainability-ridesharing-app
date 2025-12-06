@@ -71,7 +71,7 @@ def conversation_view(request, username):
 
     # Clear notifications from that user
     ct = ContentType.objects.get_for_model(other_user.__class__)
-    request.user.notifications.unread().filter(actor_content_type=ct, actor_object_id=other_user.pk).mark_all_as_read()
+    request.user.notifications.unread().filter(actor_content_type=ct, actor_object_id=other_user.pk).delete()
 
     # Handle sending a new message in the same thread
     if request.method == 'POST':
@@ -96,6 +96,18 @@ def clear_notification(request, pk):
         notification = Notification.objects.get(pk=pk, recipient=request.user)
         notification.mark_as_read()
         notification.save()
+
+        redirect_link = request.POST.get("redirect")
+        return redirect(redirect_link)
+    else:
+        return HttpResponseBadRequest("error clearing the notification")
+
+@login_required
+def clear_all_notifications(request):
+    if request.method == "POST":
+        notifications = Notification.objects.filter(recipient=request.user)
+        for notification in notifications:
+            notification.delete()
 
         redirect_link = request.POST.get("redirect")
         return redirect(redirect_link)
