@@ -13,10 +13,19 @@ class Ride(models.Model):
     creator_ride = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_rides',related_query_name='created_ride', db_index=True)
     #add any other attributes needed for a ride here
 
+    #if a ride is flagged/reported
+    is_flagged = models.BooleanField(default=False)
 
     #for picture uploads:
     ride_image = models.ImageField(upload_to="ride_images/", blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+
+    @property
+    def flag_count(self):
+        return self.flags.count()
+
 
     #drivers can accept default 3 passengers unless they indicate they want more
     # min value now set to 1 so that rides cannot be created with 0 capacity
@@ -54,6 +63,26 @@ class Ride(models.Model):
     def __str__(self):
         creator_name = self.creator_ride.username if self.creator_ride else "N/A"
         return "Driver: " + creator_name + " | " + self.starting_location_ride + " -> " + self.ending_location_ride + " | " + self.departure_time_ride.strftime("%m/%d/%Y %H:%M")
+
+
+class RideFlag(models.Model):
+    STATUS_CHOICES = [
+        ('open', 'Open'),
+        ('resolved', 'Resolved'),
+        ('dismissed', 'Dismissed'),
+    ]
+    ride = models.ForeignKey(Ride, related_name= 'flags', on_delete=models.CASCADE)
+    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='ride_flags_reported')
+    reason = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='open')
+    handled_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, related_name='ride_flags_handled', on_delete=models.SET_NULL)
+
+    class Meta:
+        unique_together = ('ride', 'reporter')
+
+    def __str__(self):
+        return f"{self.ride} flagged by {self.reporter}"
 
 class RideRequest(models.Model):
     starting_location_request = models.CharField(max_length=200, blank=False, null=False) #False values are saying that this field is required
