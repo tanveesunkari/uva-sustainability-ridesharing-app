@@ -894,11 +894,15 @@
                   {% endif %}
                 </div>
                 <div class="ride-header-main">
-                  <a
-                    href="{% url 'home' pk=ride.creator_ride.id %}"
-                    class="ride-username"
-                    >{{ ride.creator_ride.username }}</a
-                  >
+                  {% if ride.creator_ride %}
+                    <a
+                        href="{% url 'home' pk=ride.creator_ride.id %}"
+                        class="ride-username"
+                        >{{ ride.creator_ride.username }}</a
+                    >
+                    {% else %}
+                    <span class = "ride-username">[Deleted user]</span>
+                    {% endif %}
                   <p class="ride-tag-offer">Offering Ride</p>
                 </div>
               </div>
@@ -937,7 +941,7 @@
               {% endif %}
 
               <div class="ride-actions">
-                {% if ride.creator_ride.id != user.id %}
+                {% if ride.creator_ride and ride.creator_ride.id != user.id %}
                 <a
                   href="{% url 'send_message' ride.creator_ride.id %}"
                   class="btn btn-outline"
@@ -971,7 +975,7 @@
                   >
                 {% endif %}
 
-                {% if ride.creator_ride.id == user.id or user.user_type == "moderator" %}
+                {% if ride.creator_ride and ride.creator_ride.id == user.id or user.user_type == "moderator" %}
                 <button
                   type="button"
                   class="btn btn-outline"
@@ -990,7 +994,7 @@
               </div>
             </article>
 
-            {% if ride.creator_ride.id == user.id or user.user_type == "moderator"%}
+            {% if ride.creator_ride and ride.creator_ride.id == user.id or user.user_type == "moderator"%}
             <!-- Edit Ride Modal -->
             <div id="edit-ride-{{ ride.id }}" class="modal-overlay hidden">
               <div class="modal-card">
@@ -1273,11 +1277,15 @@
                   {% endif %}
                 </div>
                 <div class="ride-header-main">
-                  <a
-                    href="{% url 'home' pk=request.creator_request.id %}"
-                    class="ride-username"
-                    >{{ request.creator_request.username }}</a
-                  >
+                  {% if request.creator_request %}
+                    <a
+                        href="{% url 'home' pk=request.creator_request.id %}"
+                        class="ride-username"
+                        >{{ request.creator_request.username }}</a
+                    >
+                  {% else %}
+                    <span class = "ride-username">[Deleted user]</span>
+                  {% endif %}
                   <p class="ride-tag-request">Requesting Ride</p>
                 </div>
               </div>
@@ -1302,14 +1310,14 @@
               {% endif %}
 
               <div class="ride-actions">
-                {% if request.creator_request.id != user.id %}
+                {% if request.creator_request and request.creator_request.id != user.id %}
                 <a
                   href="{% url 'send_message' request.creator_request.id %}"
                   class="btn btn-primary"
                   >Message passenger</a
                 >
                 {% endif %}
-                {% if request.creator_request.id == user.id or user.user_type == "moderator"%}
+                {% if request.creator_request and request.creator_request.id == user.id or user.user_type == "moderator"%}
                 <button
                   type="button"
                   class="btn btn-outline"
@@ -1328,7 +1336,7 @@
               </div>
             </article>
 
-            {% if request.creator_request.id == user.id or user.user_type == "moderator" %}
+            {% if request.creator_request and request.creator_request.id == user.id or user.user_type == "moderator" %}
             <!-- Edit Request Modal -->
             <div
               id="edit-request-{{ request.id }}"

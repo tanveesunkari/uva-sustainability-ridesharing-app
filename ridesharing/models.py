@@ -10,7 +10,7 @@ class Ride(models.Model):
     ending_location_ride = models.CharField(max_length=200, blank=False, null=False)
     departure_time_ride = models.DateTimeField(blank=False, null=False)
     description_ride = models.TextField(blank=True, null=False, max_length=500) #description can be blank but not null
-    creator_ride = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_rides',related_query_name='created_ride', db_index=True)
+    creator_ride = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name='created_rides',related_query_name='created_ride', db_index=True)
     #add any other attributes needed for a ride here
 
     #if a ride is flagged/reported

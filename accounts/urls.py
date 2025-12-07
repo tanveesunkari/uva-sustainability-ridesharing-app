@@ -13,8 +13,12 @@ urlpatterns = [
     path("moderator-settings/", views.moderator_settings, name="moderator_settings"), #pulls up moderator control panel
     path("moderator-settings/promote-user/<int:user_id>", views.promote_user, name="promote_user"),
     path("moderator-settings/demote-user/<int:user_id>", views.demote_user, name="demote_user"),
+
+    path("moderator-settings/delete-user/<int:user_id>/", views.delete_user, name="delete_user_account"),
+
     path('upload-profile-picture/', views.upload_profile_picture, name='upload_profile_picture'),
     path("change-bg-color/", views.change_bg_color, name="change_bg_color"),
     path("notifications/<int:pk>/dismiss/", views.clear_notification, name="clear_notification"),
     path("notifications/clear-all/", views.clear_all_notifications, name="clear_all_notifications"),
+
 ]

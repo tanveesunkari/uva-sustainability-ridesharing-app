@@ -115,6 +115,27 @@ def demote_user(request, user_id):
     user.save()
     return redirect(reverse("moderator_settings"))
 
+def delete_user(request, user_id):
+    if request.user.user_type != "moderator":
+        messages.error(request, "You cannot delete user account")
+        return redirect('index')
+
+    user = get_object_or_404(User, pk=user_id)
+
+    if user.id == request.user.id:
+        messages.error(request, "You cannot delete your own account from here.")
+        return redirect('moderator_settings')
+
+    if user.user_type == 'moderator':
+        messages.error(request, "You cannot delete another moderator account from here.")
+        return redirect('moderator_settings')
+
+    if request.method == "POST":
+        user.delete()
+        messages.success(request, "Account deleted successfully")
+        return redirect('moderator_settings')
+
+    return redirect("moderator_settings")
 @login_required
 def upload_profile_picture(request):
     if request.method == 'POST':
