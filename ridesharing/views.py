@@ -1,10 +1,11 @@
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseBadRequest
 from django.shortcuts import render, redirect, get_object_or_404
 from notifications.models import Notification
 
-from .models import Ride, RideRequest, RidePassenger
+from .models import Ride, RideRequest, RidePassenger, RideFlag
 from notifications.signals import notify
 
 from ridesharing.forms import CreateRideForm, RequestRideForm
@@ -53,6 +54,58 @@ def request_ride(request):
     else:
         form = RequestRideForm()
     return render(request, "ridesharing/request-ride.html", {"form": form})
+
+
+@login_required
+def flags_page(request, ride_id):
+
+    #only mods can see this
+    if getattr(request.user, "user_type", None) != "moderator":
+        return redirect("index")
+
+    ride = get_object_or_404(Ride, pk=ride_id)
+    flags = ride.flags.select_related("reporter", "handled_by").order_by("-created_at")
+
+    return render(request,"ridesharing/flags-page.html", {'ride': ride, 'flags': flags},)
+
+@login_required
+def flag_ride(request, ride_id):
+    ride = get_object_or_404(Ride, pk=ride_id)
+    if hasattr(ride, "creator_ride") and ride.creator_ride == request.user:
+        messages.error(request, "You cannot flag yourself")
+        return redirect("index")
+
+    if request.method == "POST":
+        reason_code = request.POST.get("reason", "")
+        details = request.POST.get("details", "")
+
+        #combine the code and text
+        reason_text = f"{reason_code}\n\n{details}".strip()
+
+        flag, created = RideFlag.objects.get_or_create(ride=ride, reporter=request.user, defaults={"reason": reason_text})
+        if not created:
+            flag.reason = reason_text
+            flag.status = "open"
+            flag.save()
+
+        ride.is_flagged = True
+        ride.save(update_fields=["is_flagged"])
+
+
+        #use notification system to notify moderators?
+        User = get_user_model()
+        moderators = User.objects.filter(user_type ="moderator")
+        if moderators.exists():
+            notify.send(
+                request.user,
+                recipient=list(moderators),
+                verb=f"reported a ride by {ride.creator_ride}",
+                description=reason_text[:250]
+            )
+
+        messages.success(request, "Thank you. Your report has been submitted")
+
+    return redirect("index")
 
 
 

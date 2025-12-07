@@ -953,7 +953,24 @@
                     Request to join ride
                   </button>
                 {% endif %}
+                    <!--Report Button-->
+                    <button
+                        type="button"
+                        class="btn btn-outline"
+                        onclick="openModal('report-ride-{{ ride.id }}')"
+                    >
+                        Report ride
+                    </button>
                 {% endif %}
+
+                {% if user.user_type == "moderator" %}
+                  <a
+                    href="{% url 'flags_page' ride.id %}"
+                    class="btn btn-outline"
+                    >View Reports ({{ ride.flag_count }})</a
+                  >
+                {% endif %}
+
                 {% if ride.creator_ride.id == user.id or user.user_type == "moderator" %}
                 <button
                   type="button"
@@ -1151,6 +1168,80 @@
                 </div>
               </div>
             </div>
+
+                <!-- Report Ride Modal -->
+                <div id="report-ride-{{ ride.id }}" class="modal-overlay hidden">
+                    <div class="modal-card">
+                        <h3 class="modal-title">Report this Ride</h3>
+                        <p class = "modal-subtitle">
+                            Help us keep this community safe. What best describes the problem?
+                        </p>
+
+                        <form method="post" action="{% url 'flag_ride' ride.id %}" class = "modal-form">
+                            {% csrf_token %}
+
+                            <div class="field-group">
+                                <span class = "field-label" >Reason</span>
+
+                                <label class = "field-label" style="font-weight:400;">
+                                    <input type="radio" name="reason" value="inappropriate" required>
+                                    Inappropriate / offensive
+                                </label>
+
+                                <label class="field-label" style="font-weight:400;">
+                                    <input type="radio" name="reason" value="hateful">
+                                    Hateful / harassing
+                                </label>
+
+                                <label class="field-label" style="font-weight:400;">
+                                    <input type="radio" name="reason" value="dangerous">
+                                    Dangerous / safety concern
+                                </label>
+
+                                <label class="field-label" style="font-weight:400;">
+                                    <input type="radio" name="reason" value="fake">
+                                    Fake / misleading
+                                </label>
+
+                                <label class="field-label" style="font-weight:400;">
+                                    <input type="radio" name="reason" value="scam">
+                                    Scamming / fraud
+                                </label>
+
+                                <label class="field-label" style="font-weight:400;">
+                                    <input type="radio" name="reason" value="spam">
+                                    Spamming / advertising
+                                </label>
+                            </div>
+
+                            <div class="field-group">
+                                <label for="details-{{ ride.id }}" class="field-label">
+                                    Additional details (optional)
+                                </label>
+                                <textarea
+                                    id="details-{{ ride.id }}"
+                                    name="details"
+                                    class="field-textarea"
+                                    rows="3"
+                                    maxlength="500"
+                                ></textarea>
+                            </div>
+
+                            <div class="modal-actions">
+                                <button
+                                    type="button"
+                                    class="btn btn-outline btn-small"
+                                    onclick="closeModal('report-ride-{{ ride.id }}')"
+                                >
+                                    Cancel
+                                </button>
+                                <button type="submit" class="btn btn-danger btn-small">
+                                    Submit report
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             {% endif %} {% empty %}
             <p class="section-subtitle">No rides have been created yet.</p>
             {% endfor %}

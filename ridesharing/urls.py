@@ -12,4 +12,8 @@ urlpatterns = [
     path("requests/<int:pk>/delete/", views.delete_request, name="delete_request"),
     path("notifications/<int:pk>/dismiss/", views.clear_notification, name="clear_notification"),
     path("notifications/clear-all/", views.clear_all_notifications, name="clear_all_notifications"),
+
+    path('rides/<int:ride_id>/flag/', views.flag_ride, name='flag_ride'),
+
+    path("rides/<int:ride_id>/flags/", views.flags_page, name='flags_page'),
 ]
