@@ -1,0 +1,246 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reports for Ride</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --bg: #f4f5fb;
+      --card-bg: #ffffff;
+      --card-border: #e5e7eb;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --danger: #dc2626;
+      --green: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      padding: 1.5rem;
+      color: var(--text-main);
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 1.25rem;
+    }
+
+    .header-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .header-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .ride-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 6px 18px rgba(148, 163, 184, 0.25);
+      margin-bottom: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    .ride-title {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .ride-meta p {
+      margin-top: 0.15rem;
+    }
+
+    .ride-label {
+      font-weight: 600;
+    }
+
+    .flags-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 6px 18px rgba(148, 163, 184, 0.25);
+    }
+
+    .flags-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+    }
+
+    .flags-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .flags-header span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .flag {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .flag:first-of-type {
+      border-top: none;
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    .flag-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .flag-header strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .status-open {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .status-resolved {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-dismissed {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .flag-reason {
+      margin-top: 0.4rem;
+      white-space: pre-wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      text-decoration: none;
+      color: #0ea5e9;
+    }
+
+    .back-link span {
+      margin-left: 0.25rem;
+    }
+
+    .no-flags {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="header-title">Reports for Ride</div>
+      <p class="header-subtitle">
+        Only moderators can view this page. Use these reports to decide whether to
+        contact the driver, remove the ride, or take other action.
+      </p>
+    </header>
+
+    <section class="ride-card">
+      <div class="ride-title">
+        {{ ride.starting_location_ride }} → {{ ride.ending_location_ride }}
+      </div>
+      <div class="ride-meta">
+        <p><span class="ride-label">Driver:</span>
+          {{ ride.creator_ride.username }}</p>
+        <p><span class="ride-label">Date:</span>
+          {{ ride.departure_time_ride|date:"M d, Y g:i a" }}</p>
+        <p><span class="ride-label">Capacity:</span>
+          {{ ride.num_accepted_passengers }} / {{ ride.capacity }}</p>
+      </div>
+      {% if ride.description_ride %}
+        <p style="margin-top:0.5rem;">
+          <span class="ride-label">Description:</span>
+          {{ ride.description_ride }}
+        </p>
+      {% endif %}
+    </section>
+
+    <section class="flags-card">
+      <div class="flags-header">
+        <h2>Reports</h2>
+        <span>{{ flags|length }} total</span>
+      </div>
+
+      {% if flags %}
+        {% for flag in flags %}
+          <article class="flag">
+            <div class="flag-header">
+              <div>
+                Reported by
+                <strong>{{ flag.reporter.username }}</strong>
+                on {{ flag.created_at|date:"M d, Y g:i a" }}
+              </div>
+              <div>
+                {% if flag.status == "open" %}
+                  <span class="status-badge status-open">Open</span>
+                {% elif flag.status == "resolved" %}
+                  <span class="status-badge status-resolved">Resolved</span>
+                {% else %}
+                  <span class="status-badge status-dismissed">Dismissed</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="flag-reason">
+              {{ flag.reason|default:"(no details provided)" }}
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <p class="no-flags">This ride has not been reported yet.</p>
+      {% endif %}
+    </section>
+
+    <a href="{% url 'index' %}" class="back-link">
+      ← <span>Back to rides</span>
+    </a>
+  </div>
+</body>
+</html>
