@@ -8,8 +8,10 @@ from notifications.models import Notification
 from .models import Ride, RideRequest, RidePassenger, RideFlag
 from notifications.signals import notify
 
+
 from ridesharing.forms import CreateRideForm, RequestRideForm
 
+User = get_user_model()
 
 def redirect_back(request, fallback_name="index"):
     referer = request.META.get("HTTP_REFERER")
@@ -17,9 +19,41 @@ def redirect_back(request, fallback_name="index"):
         return redirect(referer)
     return redirect(fallback_name) 
 
+@login_required
+@login_required
+def toggle_suspend_user(request, user_id):
+    #only mods can suspend/unsuspend
+    if request.user.user_type != "moderator":
+        messages.error(request, "You are not authorized to perform this action.")
+        return redirect("moderator_settings")
+
+    target = get_object_or_404(User, pk=user_id)
+
+    #mods cant suspend themselves
+    if target.id == request.user.id:
+        messages.error(request, "You cannot suspend your own account.")
+        return redirect("moderator_settings")
+
+    if request.method == "POST":
+        target.is_suspended = not target.is_suspended
+        target.save()
+
+        if target.is_suspended:
+            messages.success(request, f"{target.username} has been suspended.")
+        else:
+            messages.success(request, f"{target.username} has been unsuspended.")
+
+    return redirect("moderator_settings")
+
+
 # Create your views here.
 @login_required
 def create_ride(request):
+    #block suspended users:
+    if getattr(request.user, "is_suspended", False):
+        messages.error(request, "You are suspended.")
+        return redirect("index")
+
     if request.method == "POST":
         form = CreateRideForm(request.POST, request.FILES) #added request.FILES here
         if form.is_valid():

@@ -23,6 +23,8 @@ class User(AbstractUser):
 
     profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
 
+    is_suspended = models.BooleanField(default=False)
+
     user_bio = models.TextField(blank=True, null=True, default="No bio", max_length=1000)
 
     user_interests = MultiSelectField(choices=SUSTAINABILITY_INTERESTS, blank=True, null=True, default="No sustainability interests")

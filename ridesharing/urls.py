@@ -16,4 +16,7 @@ urlpatterns = [
     path('rides/<int:ride_id>/flag/', views.flag_ride, name='flag_ride'),
 
     path("rides/<int:ride_id>/flags/", views.flags_page, name='flags_page'),
+
+    path("moderator/suspend/<int:user_id>/", views.toggle_suspend_user, name="toggle_suspend_user", ),
+
 ]
