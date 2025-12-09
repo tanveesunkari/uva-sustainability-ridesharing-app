@@ -1,3 +1,9 @@
+#Citation:
+#AI Use: Generated with ChatGPT on 2025-11-10 Prompt: Help me test view to display user's chosen background color
+#AI Use: Generated with ChatGPT on 2025-12-09 Prompt: Debug error with background not saving. Notes: Two conflicting functions were defined
+
+
+
 from django.contrib.auth.decorators import login_required
 from django.contrib.contenttypes.models import ContentType
 from django.shortcuts import render, redirect, get_object_or_404
@@ -22,14 +28,45 @@ def test(request):
     return render(request, 'accounts/login.html') #just for testing
 
 def index(request):
-    ride_list = Ride.objects.all().order_by("departure_time_ride")
-    request_list = RideRequest.objects.all().order_by("departure_time_request")
+    from_q = request.GET.get("from")
+    to_q = request.GET.get("to")
+    date_q = request.GET.get("date")
+    driver_q = request.GET.get("driver")
+
+    rides = Ride.objects.all().order_by("departure_time_ride")
+    requests_qs = RideRequest.objects.all().order_by("departure_time_request")
+
+    if from_q:
+        rides = rides.filter(starting_location_ride__icontains=from_q)
+        requests_qs = requests_qs.filter(starting_location_request__icontains=from_q)
+
+    if to_q:
+        rides = rides.filter(ending_location_ride__icontains=to_q)
+        requests_qs = requests_qs.filter(ending_location_request__icontains=to_q)
+
+    if date_q:
+        rides = rides.filter(departure_time_ride__date=date_q)
+        requests_qs = requests_qs.filter(departure_time_request__date=date_q)
+
+    if driver_q:
+        rides = rides.filter(creator_ride__username__icontains=driver_q)
+        requests_qs = requests_qs.filter(creator_request__username__icontains=driver_q)
 
     bg_color = "#ffffff"
-    if hasattr(request.user, 'profile'):
-        bg_color = request.user.profile.background_color
+    if request.user.is_authenticated:
+        profile, _ = Profile.objects.get_or_create(user=request.user)
+        bg_color = profile.background_color
 
-    context = {"rides": ride_list, "requests": request_list, "bg_color": bg_color}
+    context = {
+        "rides": rides,
+        "requests": requests_qs,
+        "from_q": from_q or "",
+        "to_q": to_q or "",
+        "date_q": date_q or "",
+        "driver_q": driver_q or "",
+        "bg_color": bg_color,
+    }
+
     return render(request, "accounts/index.html", context) #main page when opening app
 
 #for users to change background color <-- customizability
@@ -172,38 +209,3 @@ def clear_all_notifications(request):
         return redirect(redirect_link)
     else:
         return HttpResponseBadRequest("error clearing the notification")
-    
-def index(request):
-    from_q = request.GET.get("from")
-    to_q = request.GET.get("to")
-    date_q = request.GET.get("date")
-    driver_q = request.GET.get("driver")  
-
-    rides = Ride.objects.all()
-    requests_qs = RideRequest.objects.all()
-
-    if from_q:
-        rides = rides.filter(starting_location_ride__icontains=from_q)
-        requests_qs = requests_qs.filter(starting_location_request__icontains=from_q)
-
-    if to_q:
-        rides = rides.filter(ending_location_ride__icontains=to_q)
-        requests_qs = requests_qs.filter(ending_location_request__icontains=to_q)
-
-    if date_q:
-        rides = rides.filter(departure_time_ride__date=date_q)
-        requests_qs = requests_qs.filter(departure_time_request__date=date_q)
-
-    if driver_q:
-        rides = rides.filter(creator_ride__username__icontains=driver_q)
-        requests_qs = requests_qs.filter(creator_request__username__icontains=driver_q)
-
-    context = {
-        "rides": rides,
-        "requests": requests_qs,
-        "from_q": from_q or "",
-        "to_q": to_q or "",
-        "date_q": date_q or "",
-        "driver_q": driver_q or "", 
-    }
-    return render(request, "accounts/index.html", context)
