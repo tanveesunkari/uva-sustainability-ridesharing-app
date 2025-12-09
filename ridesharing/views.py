@@ -133,7 +133,7 @@ def flag_ride(request, ride_id):
             notify.send(
                 request.user,
                 recipient=list(moderators),
-                verb=f"reported a ride by {ride.creator_ride}",
+                verb=f"A user reported a ride by {ride.creator_ride}",
                 description=reason_text[:250]
             )
 

@@ -1,3 +1,9 @@
+"""
+AI Use: Generated with ChatGPT
+Prompt: "How to use custom template tags in Django"
+Notes: Needed to figure out how to use a function that required parameters in a template file
+"""
+
 from django import template
 from ridesharing.models import *
 

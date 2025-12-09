@@ -7,6 +7,12 @@
 # AI Use: Guidance generated with ChatGPT on 2025-12-07
 # Notes: Integrated AI-suggested structure into the existing direct-messaging views.
 
+"""
+Source: Adapted from Django notifications-hq repo documentation
+Notes: Repo contained information on how to use notify.send() as well as the methods for marking notifications as read/delete
+Repo link: https://github.com/django-notifications/django-notifications
+"""
+
 from django.contrib.contenttypes.models import ContentType
 from django.http import HttpResponseBadRequest
 from django.shortcuts import render, redirect, get_object_or_404
