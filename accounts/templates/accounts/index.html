@@ -760,6 +760,55 @@
       .description {
           word-wrap: break-word;
       }
+
+      .search-form {
+    margin-bottom: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1 1 140px;
+    max-width: 220px;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.8rem;
+    border-radius: 999px;
+    border: 1px solid #d1d5db;
+    background: #f9fafb;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  .search-input:focus {
+    background: #ffffff;
+    border-color: #111827;
+    box-shadow: 0 0 0 1px #111827;
+  }
+
+  .search-button {
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 999px;
+    border: none;
+    padding: 0.35rem 0.9rem;
+    background: #020617;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+
+  .search-button:hover {
+    background: #111827;
+  }
+
+  .search-clear {
+    font-size: 0.75rem;
+    color: #6b7280;
+    text-decoration: underline;
+    cursor: pointer;
+  }
     </style>
   </head>
 
@@ -833,6 +882,7 @@
           </div>
       </div>
 
+      {% include "accounts/search_filter.html" %}
       <!-- Notification Panel -->
       <div id="notification-panel">
           <h2>Notification Center</h2>

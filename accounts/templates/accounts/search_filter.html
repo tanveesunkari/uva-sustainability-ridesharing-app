@@ -1,0 +1,33 @@
+<form method="get" class="search-form">
+  <input
+    type="text"
+    name="from"
+    placeholder="From"
+    value="{{ from_q }}"
+    class="search-input"
+  />
+  <input
+    type="text"
+    name="to"
+    placeholder="To"
+    value="{{ to_q }}"
+    class="search-input"
+  />
+  <input
+    type="date"
+    name="date"
+    value="{{ date_q }}"
+    class="search-input"
+    placeholder="mm/dd/yyyy"
+  />
+  <input
+    type="text"
+    name="driver"
+    placeholder="Driver or passenger name"
+    value="{{ driver_q }}"
+    class="search-input"
+  />
+
+  <button type="submit" class="search-button">Search</button>
+  <a href="{% url 'index' %}" class="search-clear">Clear</a>
+</form>

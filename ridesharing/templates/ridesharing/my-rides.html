@@ -3,103 +3,347 @@
 {% block title %}My Rides{% endblock %}
 
 {% block head %}
-    main { font-family: Arial, sans-serif; max-width: 800px; margin: 2rem auto; padding-top: 60px;}
+  /* ===== My Rides Layout ===== */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 80px 1.5rem 3rem;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      "Helvetica Neue", Arial, sans-serif;
+    color: #111827;
+  }
 
-    .my-rides-h1, .my-rides-h2 { margin-bottom: 0.5rem; }
+  .myrides-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
 
-    .ride-box {
-        border: 1px solid #ccc;
-        border-radius: 8px;
-        padding: 1rem;
-        margin-bottom: 1rem;
-    }
+  .myrides-title {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.25rem;
+  }
 
-    .status-pill {
-        display: inline-block;
-        padding: 0.2rem 0.6rem;
-        border-radius: 9999px;
-        font-size: 0.75rem;
-        background: #eee;
-    }
-    .status-accepted {
-        background: #dcfce7;
-        color: #166534;
-    }
+  .myrides-subtitle {
+    font-size: 0.9rem;
+    color: #6b7280;
+    margin-bottom: 1.5rem;
+  }
 
-    .status-pending {
-        background: #e0f2fe;
-        color: #1d4ed8;
-    }
-    .status-rejected, .status-failed, .status-cancelled, .status-removed {
-        background: #fee2e2;
-        color: #b91c1c;
-    }
+  .myrides-section {
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid #e5e7eb;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 8px 20px rgba(148, 163, 184, 0.35);
+  }
 
-    .declined-msg {
-        margin-top: 0.25rem;
-        font-size: 0.8rem;
-        color: #b91c1c;
-    }
+  .myrides-section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
 
-    .description {
-        word-wrap: break-word;
-    }
+  .myrides-section-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .myrides-section-caption {
+    font-size: 0.8rem;
+    color: #9ca3af;
+  }
+
+  .myrides-divider {
+    margin: 0.6rem 0 1rem;
+    height: 1px;
+    background: #e5e7eb;
+  }
+
+  /* ===== Ride cards ===== */
+  .ride-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .ride-card {
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .ride-route {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .ride-meta {
+    font-size: 0.82rem;
+    color: #4b5563;
+  }
+
+  .ride-meta span {
+    font-weight: 500;
+    color: #111827;
+  }
+
+  .ride-description {
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+    color: #111827;
+    word-wrap: break-word;
+  }
+
+  /* ===== Passenger management ===== */
+  .passenger-list {
+    margin-top: 0.55rem;
+    border-top: 1px dashed #e5e7eb;
+    padding-top: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .passenger-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+  }
+
+  .passenger-info a {
+    font-weight: 500;
+    color: #111827;
+    text-decoration: none;
+  }
+
+  .passenger-info a:hover {
+    text-decoration: underline;
+  }
+
+  .passenger-actions {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .pill-btn {
+    border-radius: 999px;
+    border: none;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  }
+
+  .pill-btn-primary {
+    background: #020617;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+  }
+
+  .pill-btn-primary:hover {
+    background: #111827;
+  }
+
+  .pill-btn-outline {
+    background: #ffffff;
+    color: #111827;
+    border: 1px solid #e5e7eb;
+  }
+
+  .pill-btn-outline:hover {
+    background: #f3f4f6;
+  }
+
+  /* ===== Status pill ===== */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: lowercase;
+  }
+
+  .status-accepted {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .status-pending {
+    background: #e0f2fe;
+    color: #1d4ed8;
+  }
+
+  .status-rejected,
+  .status-failed,
+  .status-cancelled,
+  .status-removed {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .declined-msg {
+    margin-top: 0.25rem;
+    font-size: 0.78rem;
+    color: #b91c1c;
+  }
+
+  .myrides-empty {
+    font-size: 0.85rem;
+    color: #9ca3af;
+  }
+
+  .myrides-back {
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+  }
+
+  .myrides-back a {
+    color: #4b5563;
+    text-decoration: none;
+  }
+
+  .myrides-back a:hover {
+    text-decoration: underline;
+  }
 {% endblock %}
 
 {% block content %}
-    <h1 class="my-rides-h1">My Rides</h1>
+  <div class="myrides-shell">
+    <header>
+      <h1 class="myrides-title">My Rides</h1>
+      <p class="myrides-subtitle">
+        View rides you’ve created and rides you’ve joined.
+      </p>
+    </header>
 
-    <h2 class="my-rides-h2">Rides I created</h2>
-    {% for ride in created_rides %}
-        <div class="ride-box">
-            <div id="ride-info">
-                <strong>{{ ride.starting_location_ride }} → {{ ride.ending_location_ride }}</strong><br>
-                Date: {{ ride.departure_time_ride|date:"M d, Y g:i a" }}<br>
-                <p class="description">{{ ride.description_ride }}</p>
-            </div>
-            <div id="passenger-management">
-                {% for passenger in ride.passengers.all %}
-                    <div class="passenger-div">
-                        <p> <a href="{% url "home" pk=passenger.user.id %}">{{ passenger.user.username }}</a> - {{ passenger.status }}</p>
-                        <form method="POST">
-                            {% csrf_token %}
-                            <input type="hidden" name="passenger_id" value="{{ passenger.id }}">
-
-                            {% if passenger.status == "pending" %}
-                                <button type="submit" name="action" value="accept">Accept Rider</button>
-                                <button type="submit" name="action" value="reject">Reject Rider</button>
-                            {% elif passenger.status == "accepted" %}
-                                <button type="submit" name="action" value="remove">Remove rider</button>
-                            {% endif %}
-                        </form>
-                    </div>
-                {% endfor %}
-            </div>
+    <!-- Rides I created -->
+    <section class="myrides-section">
+      <div class="myrides-section-header">
+        <div>
+          <h2 class="myrides-section-title">Rides I created</h2>
+          <p class="myrides-section-caption">
+            Manage riders and keep track of your upcoming trips.
+          </p>
         </div>
-    {% empty %}
-        <p>You haven’t created any rides yet.</p>
-    {% endfor %}
+      </div>
+      <div class="myrides-divider"></div>
 
-    <h2>Rides I joined</h2>
-    {% for rp in joined_rides %}
-        <div class="ride-box">
-            <strong>{{ rp.ride.starting_location_ride }} → {{ rp.ride.ending_location_ride }}</strong><br>
-            Date: {{ rp.ride.departure_time_ride|date:"M d, Y g:i a" }}<br>
-            Status:
-            <span class="status-pill status-{{ rp.status }}">
+      <div class="ride-list">
+        {% for ride in created_rides %}
+          <article class="ride-card">
+            <div class="ride-main">
+              <p class="ride-route">
+                {{ ride.starting_location_ride }} → {{ ride.ending_location_ride }}
+              </p>
+              <p class="ride-meta">
+                <span>Date:</span>
+                {{ ride.departure_time_ride|date:"M d, Y g:i a" }}
+              </p>
+              {% if ride.description_ride %}
+                <p class="ride-description">{{ ride.description_ride }}</p>
+              {% endif %}
+            </div>
+
+            {% if ride.passengers.all %}
+              <div class="passenger-list">
+                {% for passenger in ride.passengers.all %}
+                  <div class="passenger-row">
+                    <div class="passenger-info">
+                      <a href="{% url "home" pk=passenger.user.id %}">
+                        {{ passenger.user.username }}
+                      </a>
+                      <span>· {{ passenger.status }}</span>
+                    </div>
+
+                    <form method="POST" class="passenger-actions">
+                      {% csrf_token %}
+                      <input type="hidden" name="passenger_id" value="{{ passenger.id }}">
+
+                      {% if passenger.status == "pending" %}
+                        <button type="submit" name="action" value="accept" class="pill-btn pill-btn-primary">
+                          Accept
+                        </button>
+                        <button type="submit" name="action" value="reject" class="pill-btn pill-btn-outline">
+                          Reject
+                        </button>
+                      {% elif passenger.status == "accepted" %}
+                        <button type="submit" name="action" value="remove" class="pill-btn pill-btn-outline">
+                          Remove
+                        </button>
+                      {% endif %}
+                    </form>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </article>
+        {% empty %}
+          <p class="myrides-empty">You haven’t created any rides yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Rides I joined -->
+    <section class="myrides-section">
+      <div class="myrides-section-header">
+        <div>
+          <h2 class="myrides-section-title">Rides I joined</h2>
+          <p class="myrides-section-caption">
+            Track your ride requests and their status.
+          </p>
+        </div>
+      </div>
+      <div class="myrides-divider"></div>
+
+      <div class="ride-list">
+        {% for rp in joined_rides %}
+          <article class="ride-card">
+            <p class="ride-route">
+              {{ rp.ride.starting_location_ride }} → {{ rp.ride.ending_location_ride }}
+            </p>
+            <p class="ride-meta">
+              <span>Date:</span>
+              {{ rp.ride.departure_time_ride|date:"M d, Y g:i a" }}
+            </p>
+            <p class="ride-meta">
+              <span>Status:</span>
+              <span class="status-pill status-{{ rp.status }}">
                 {{ rp.status }}
-            </span>
+              </span>
+            </p>
 
             {% if rp.status == "rejected" %}
-                <p class="declined-msg">You were not accepted on this ride (ride may be full).</p>
+              <p class="declined-msg">
+                You were not accepted on this ride (the ride may be full or was declined).
+              </p>
             {% endif %}
+          </article>
+        {% empty %}
+          <p class="myrides-empty">You haven’t joined any rides yet.</p>
+        {% endfor %}
+      </div>
+    </section>
 
-        </div>
-    {% empty %}
-        <p>You haven’t joined any rides yet.</p>
-    {% endfor %}
-
-    <p><a href="{% url 'index' %}">← Back to home</a></p>
+    <p class="myrides-back">
+      <a href="{% url 'index' %}">← Back to home</a>
+    </p>
+  </div>
 {% endblock %}
 
 {% block scripts %}{% endblock %}
