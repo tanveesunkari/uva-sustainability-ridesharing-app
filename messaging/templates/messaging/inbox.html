@@ -31,7 +31,6 @@ AI Use: ChatGPT contributed on 2025-12-07.
         align-items: center;
         height: 100vh;
         margin: 0;
-        padding-top: 60px;
     }
 
     .container {
@@ -41,8 +40,6 @@ AI Use: ChatGPT contributed on 2025-12-07.
         border-radius: 16px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         width: 550px;
-        max-height: 80vh;
-        overflow-y: auto;
     }
 
     .inbox-h2 {
@@ -140,6 +137,27 @@ AI Use: ChatGPT contributed on 2025-12-07.
     .no-wrap-text {
         word-wrap: break-word;
     }
+
+    .scroll-div {
+        max-width:600px;
+        background:white;
+        padding:1.5rem;
+        padding-bottom: 0;
+        border-radius:12px;
+        max-height: 25vh;
+        overflow-y: scroll;
+    }
+
+    /* Source: https://stackoverflow.com/questions/1202425/making-the-main-scrollbar-always-visible */
+    ::-webkit-scrollbar {
+        -webkit-appearance: none;
+        width: 7px;
+    }
+    ::-webkit-scrollbar-thumb {
+        border-radius: 4px;
+        background-color: rgba(0,0,0,.5);
+        -webkit-box-shadow: 0 0 1px rgba(255,255,255,.5);
+    }
 {% endblock %}
 
 {% block content %}
@@ -149,58 +167,61 @@ AI Use: ChatGPT contributed on 2025-12-07.
 
         <!-- Direct Messages -->
         <h3 class="section-title">Direct Messages</h3>
-        {% if messages %}
-            {% for msg in messages %}
-                <div class="message">
-                    {% if msg.recipient == request.user and not msg.is_read %}
-                        <span class="notification-dot"></span>
-                    {% endif %}
+        <div class="scroll-div">
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="message">
+                        {% if msg.recipient == request.user and not msg.is_read %}
+                            <span class="notification-dot"></span>
+                        {% endif %}
 
-                    {% if msg.sender == request.user %}
-                        <b>To:</b>
-                        <a href="{% url 'conversation_view' msg.recipient.username %}">
-                            {{ msg.recipient.username }}
-                        </a>
-                    {% else %}
-                        <b>From:</b>
-                        <a href="{% url 'conversation_view' msg.sender.username %}">
-                            {{ msg.sender.username }}
-                        </a>
-                    {% endif %}
+                        {% if msg.sender == request.user %}
+                            <b>To:</b>
+                            <a href="{% url 'conversation_view' msg.recipient.username %}">
+                                {{ msg.recipient.username }}
+                            </a>
+                        {% else %}
+                            <b>From:</b>
+                            <a href="{% url 'conversation_view' msg.sender.username %}">
+                                {{ msg.sender.username }}
+                            </a>
+                        {% endif %}
 
-                    <br />
-                    <p class="no-wrap-text">{{ msg.content }}</p>
-                    <small>{{ msg.timestamp }}</small>
-                </div>
-            {% endfor %}
-        {% else %}
-            <p class="empty">No direct messages yet.</p>
-        {% endif %}
-
+                        <br />
+                        <p class="no-wrap-text">{{ msg.content }}</p>
+                        <small>{{ msg.timestamp }}</small>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty">No direct messages yet.</p>
+            {% endif %}
+        </div>
         <!-- Group Conversations -->
         <!--[AI-CITE GROUP-INBOX-LOGIC] -->
         <h3 class="section-title">Group Conversations</h3>
-        {% if group_conversations %}
-            {% for convo in group_conversations %}
-                <div class="message">
-                    <b>Group:</b>
-                    <a href="{% url 'group_conversation_view' convo.id %}">
-                        {{ convo.name|default:"Group conversation" }}
-                    </a>
-                    <br />
-                    {% with last=convo.messages.last %}
-                        {% if last %}
-                            <p class="no-wrap-text">{{ last.content }}</p>
-                            <small>Last message by {{ last.sender.username }} — {{ last.timestamp }}</small>
-                        {% else %}
-                            <small>No messages yet.</small>
-                        {% endif %}
-                    {% endwith %}
-                </div>
-            {% endfor %}
-        {% else %}
-            <p class="empty">No group conversations yet.</p>
-        {% endif %}
+        <div class="scroll-div">
+            {% if group_conversations %}
+                {% for convo in group_conversations %}
+                    <div class="message">
+                        <b>Group:</b>
+                        <a href="{% url 'group_conversation_view' convo.id %}">
+                            {{ convo.name|default:"Group conversation" }}
+                        </a>
+                        <br />
+                        {% with last=convo.messages.last %}
+                            {% if last %}
+                                <p class="no-wrap-text">{{ last.content }}</p>
+                                <small>Last message by {{ last.sender.username }} — {{ last.timestamp }}</small>
+                            {% else %}
+                                <small>No messages yet.</small>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty">No group conversations yet.</p>
+            {% endif %}
+        </div>
 
         <div class="button-container">
             <a href="{% url 'user_list' %}" class="button">Message Users</a>
