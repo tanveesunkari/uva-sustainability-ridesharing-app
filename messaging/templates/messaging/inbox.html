@@ -152,7 +152,7 @@ AI Use: ChatGPT contributed on 2025-12-07.
         {% if messages %}
             {% for msg in messages %}
                 <div class="message">
-                    {% if not msg.is_read %}
+                    {% if msg.recipient == request.user and not msg.is_read %}
                         <span class="notification-dot"></span>
                     {% endif %}
 
