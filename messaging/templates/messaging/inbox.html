@@ -2,11 +2,10 @@
 Source / AI Citation [AI-CITE CONVO-UI]
 Description: UI refinements such as layout styling, card components, color scheme, spacing,
   and hover effects.
-Prompt: Prompt: "Improve the UI and styling of my inbox template that shows direct
+Prompt: "Improve the UI and styling of my inbox template that shows direct
   messages and group conversations."
 AI Use: ChatGPT provided layout and styling refinements on 2025-11-10.
 -->
-
 
 <!--
 Source / AI Citation [AI-CITE GROUP-INBOX-LOGIC]
@@ -19,15 +18,11 @@ Prompts:
 AI Use: ChatGPT contributed on 2025-12-07.
 -->
 
-
-
-<!--[AI-CITE CONVO-UI]-->
 {% extends 'messaging/nav-base.html' %}
 
 {% block title %}Your Inbox{% endblock %}
 
 {% block head %}
-    <style>
     main {
         font-family: "Inter", sans-serif;
         background: #f7f9fc;
@@ -37,9 +32,9 @@ AI Use: ChatGPT contributed on 2025-12-07.
         height: 100vh;
         margin: 0;
         padding-top: 60px;
-      }
+    }
 
-      .container {
+    .container {
         text-align: center;
         background: white;
         padding: 3rem 4rem;
@@ -48,171 +43,169 @@ AI Use: ChatGPT contributed on 2025-12-07.
         width: 550px;
         max-height: 80vh;
         overflow-y: auto;
-      }
+    }
 
-      .inbox-h2 {
+    .inbox-h2 {
         font-size: 1.5rem;
         margin-bottom: 2rem;
         color: #333;
-      }
+    }
 
-      .section-title {
-        font-size: 1.3rem;
+    .section-title {
+        font-size: 1.2rem;
         margin-top: 2rem;
         margin-bottom: 1rem;
         color: #333;
         text-align: left;
-      }
+    }
 
-      .message {
+    .message {
         text-align: left;
         background: #f1f4fb;
         border-radius: 10px;
         padding: 1rem;
         margin-bottom: 1rem;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      }
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
 
-      .message b {
+    .message b {
         color: #333;
-      }
+    }
 
-      .message a {
+    .message a {
         color: #007bff;
         text-decoration: none;
         font-weight: 600;
-      }
+    }
 
-      .message a:hover {
+    .message a:hover {
         text-decoration: underline;
-      }
+    }
 
-      .message small {
+    .message small {
         display: block;
         color: #777;
         margin-top: 0.3rem;
-      }
+    }
 
-      .empty {
+    .empty {
         color: #555;
         font-style: italic;
-      }
+        text-align: left;
+    }
 
-      .button {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          padding: 0.65rem 1.5rem;
-          margin: 0.25rem;
-          font-size: 0.95rem;
-          color: #111827;
-          background: white;
-          border: none;
-          border-radius: 999px;
-          text-decoration: none;
-          font-weight: 6000;
-          transition: all 0.2s ease;
-          box-shadow: 0 5px 18px rgba(0, 0, 0, 0.5);
-          backdrop-filter: blur(5px);
-          cursor: pointer;
-      }
+    .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.65rem 1.5rem;
+        margin: 0.25rem;
+        font-size: 0.95rem;
+        color: #111827;
+        background: white;
+        border: none;
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+        backdrop-filter: blur(5px);
+        cursor: pointer;
+    }
 
-      .button:hover {
+    .button:hover {
         background: #e0e7ff;
         transform: scale(1.05);
-      }
+    }
 
-      .button-container {
+    .button-container {
         display: flex;
         flex-direction: row;
         justify-content: center;
         margin: 0;
         padding: 1rem;
+        gap: 0.5rem;
     }
 
-      a.back {
-        display: inline-block;
-        margin-top: 1.5rem;
-        color: #007bff;
-        text-decoration: none;
-      }
-
-      a.back:hover {
-        text-decoration: underline;
-      }
-
-      .notification-dot {
+    .notification-dot {
         width: 10px;
         height: 10px;
         background-color: red;
         border-radius: 50%;
         display: inline-block;
-      }
+        margin-right: 0.4rem;
+        transform: translateY(-1px);
+    }
 
-      .no-wrap-text {
+    .no-wrap-text {
         word-wrap: break-word;
     }
-      </style>
 {% endblock %}
 
 {% block content %}
     {% load notifications_tags %}
     <div class="container">
-      <h2 class="inbox-h2">Your Inbox</h2>
+        <h2 class="inbox-h2">Your Inbox</h2>
 
-      <!-- direct messages section -->
-      <h3 class="section-title">Direct Messages</h3>
-{% if messages %}
-  {% for msg in messages %}
-    <div class="message">
-      {% if msg.sender == request.user %}
-        <b>To:</b>
-        <a href="{% url 'conversation_view' msg.recipient.username %}">
-          {{ msg.recipient.username }}
-        </a>
-      {% else %}
-        <b>From:</b>
-        <a href="{% url 'conversation_view' msg.sender.username %}">
-          {{ msg.sender.username }}
-        </a>
-      {% endif %}
-      <br />
-      {{ msg.content }}
-      <small>{{ msg.timestamp }}</small>
-    </div>
-  {% endfor %}
-{% else %}
-  <p class="empty">No direct messages yet.</p>
-{% endif %}
+        <!-- Direct Messages -->
+        <h3 class="section-title">Direct Messages</h3>
+        {% if messages %}
+            {% for msg in messages %}
+                <div class="message">
+                    {% if not msg.is_read %}
+                        <span class="notification-dot"></span>
+                    {% endif %}
 
-      <!--[AI-CITE GROUP-INBOX-LOGIC] -->
-      <h3 class="section-title">Group Conversations</h3>
-      {% if group_conversations %}
-        {% for convo in group_conversations %}
-          <div class="message">
-            <b>Group:</b>
-            <a href="{% url 'group_conversation_view' convo.id %}">
-              {{ convo.name|default:"Group conversation" }}
-            </a>
-            <br />
-            {% with last=convo.messages.last %}
-              {% if last %}
-                <small>Last message by {{ last.sender.username }} — {{ last.timestamp }}</small>
-              {% else %}
-                <small>No messages yet.</small>
-              {% endif %}
-            {% endwith %}
-          </div>
-        {% endfor %}
-      {% else %}
-        <p class="empty">No group conversations yet.</p>
-      {% endif %}
+                    {% if msg.sender == request.user %}
+                        <b>To:</b>
+                        <a href="{% url 'conversation_view' msg.recipient.username %}">
+                            {{ msg.recipient.username }}
+                        </a>
+                    {% else %}
+                        <b>From:</b>
+                        <a href="{% url 'conversation_view' msg.sender.username %}">
+                            {{ msg.sender.username }}
+                        </a>
+                    {% endif %}
 
-    <a href="{% url 'home' request.user.pk %}" class="back">← Back to Account</a>
-      <div class="button-container">
-        <a href="{% url 'user_list' %}" class="button">Message Users</a>
-        <a href="{% url 'index' %}" class="button">Return to Home</a>
-      </div>
+                    <br />
+                    <p class="no-wrap-text">{{ msg.content }}</p>
+                    <small>{{ msg.timestamp }}</small>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty">No direct messages yet.</p>
+        {% endif %}
+
+        <!-- Group Conversations -->
+        <!--[AI-CITE GROUP-INBOX-LOGIC] -->
+        <h3 class="section-title">Group Conversations</h3>
+        {% if group_conversations %}
+            {% for convo in group_conversations %}
+                <div class="message">
+                    <b>Group:</b>
+                    <a href="{% url 'group_conversation_view' convo.id %}">
+                        {{ convo.name|default:"Group conversation" }}
+                    </a>
+                    <br />
+                    {% with last=convo.messages.last %}
+                        {% if last %}
+                            <p class="no-wrap-text">{{ last.content }}</p>
+                            <small>Last message by {{ last.sender.username }} — {{ last.timestamp }}</small>
+                        {% else %}
+                            <small>No messages yet.</small>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty">No group conversations yet.</p>
+        {% endif %}
+
+        <div class="button-container">
+            <a href="{% url 'user_list' %}" class="button">Message Users</a>
+            <a href="{% url 'index' %}" class="button">Return to Home</a>
+        </div>
     </div>
 {% endblock %}
 
