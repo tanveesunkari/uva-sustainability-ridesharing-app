@@ -172,3 +172,38 @@ def clear_all_notifications(request):
         return redirect(redirect_link)
     else:
         return HttpResponseBadRequest("error clearing the notification")
+    
+def index(request):
+    from_q = request.GET.get("from")
+    to_q = request.GET.get("to")
+    date_q = request.GET.get("date")
+    driver_q = request.GET.get("driver")  
+
+    rides = Ride.objects.all()
+    requests_qs = RideRequest.objects.all()
+
+    if from_q:
+        rides = rides.filter(starting_location_ride__icontains=from_q)
+        requests_qs = requests_qs.filter(starting_location_request__icontains=from_q)
+
+    if to_q:
+        rides = rides.filter(ending_location_ride__icontains=to_q)
+        requests_qs = requests_qs.filter(ending_location_request__icontains=to_q)
+
+    if date_q:
+        rides = rides.filter(departure_time_ride__date=date_q)
+        requests_qs = requests_qs.filter(departure_time_request__date=date_q)
+
+    if driver_q:
+        rides = rides.filter(creator_ride__username__icontains=driver_q)
+        requests_qs = requests_qs.filter(creator_request__username__icontains=driver_q)
+
+    context = {
+        "rides": rides,
+        "requests": requests_qs,
+        "from_q": from_q or "",
+        "to_q": to_q or "",
+        "date_q": date_q or "",
+        "driver_q": driver_q or "", 
+    }
+    return render(request, "accounts/index.html", context)
