@@ -1222,7 +1222,8 @@ Notes: We updated to this html throughout the course of the project to add or re
                 </div>
               </div>
             </div>
-            {% else %}
+            {% endif %}
+            {% if ride.creator_ride and ride.creator_ride.id != user.id%}
             <!-- Request To Join Ride Modal -->
             <div id="join-ride-{{ ride.id }}" class="modal-overlay hidden">
               <div class="modal-card">
