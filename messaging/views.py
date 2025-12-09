@@ -176,6 +176,7 @@ def group_conversation_view(request, conversation_id):
         participants=request.user,
     )
     messages = convo.messages.select_related('sender').order_by('timestamp')
+    participants = convo.participants.all()
 
     if request.method == 'POST':
         content = request.POST.get('content', '').strip()
@@ -185,6 +186,9 @@ def group_conversation_view(request, conversation_id):
                 conversation=convo,
                 content=content,
             )
+            for participant in participants:
+                if participant.id != request.user.id:
+                    notify.send(request.user, recipient=participant, verb=f"{request.user.username} sent you a message in group {convo.name}!")
             return redirect('group_conversation_view', conversation_id=convo.id)
 
     return render(request, 'messaging/group_conversation.html', {
