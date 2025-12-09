@@ -1,8 +1,33 @@
+<!--
+Source / AI Citation [AI-CITE CONVO-UI]
+Description: UI refinements such as layout styling, card components, color scheme, spacing,
+  and hover effects.
+Prompt: Prompt: "Improve the UI and styling of my inbox template that shows direct
+  messages and group conversations."
+AI Use: ChatGPT provided layout and styling refinements on 2025-11-10.
+-->
+
+
+<!--
+Source / AI Citation [AI-CITE GROUP-INBOX-LOGIC]
+Description: Logic for listing group conversations and showing the most recent message,
+including looping patterns, conditional display logic, and handling cases where a
+conversation has no messages.
+Prompts:
+  - "How do I show the last message for each group conversation?"
+  - "Write a Django template loop for group conversations."
+AI Use: ChatGPT contributed on 2025-12-07.
+-->
+
+
+
+<!--[AI-CITE CONVO-UI]-->
 {% extends 'messaging/nav-base.html' %}
 
 {% block title %}Your Inbox{% endblock %}
 
 {% block head %}
+    <style>
     main {
         font-family: "Inter", sans-serif;
         background: #f7f9fc;
@@ -29,6 +54,14 @@
         font-size: 1.5rem;
         margin-bottom: 2rem;
         color: #333;
+      }
+
+      .section-title {
+        font-size: 1.3rem;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        color: #333;
+        text-align: left;
       }
 
       .message {
@@ -119,6 +152,7 @@
       .no-wrap-text {
         word-wrap: break-word;
     }
+      </style>
 {% endblock %}
 
 {% block content %}
@@ -126,25 +160,55 @@
     <div class="container">
       <h2 class="inbox-h2">Your Inbox</h2>
 
-      {% if messages %}
-        {% for msg in messages %}
+      <!-- direct messages section -->
+      <h3 class="section-title">Direct Messages</h3>
+{% if messages %}
+  {% for msg in messages %}
+    <div class="message">
+      {% if msg.sender == request.user %}
+        <b>To:</b>
+        <a href="{% url 'conversation_view' msg.recipient.username %}">
+          {{ msg.recipient.username }}
+        </a>
+      {% else %}
+        <b>From:</b>
+        <a href="{% url 'conversation_view' msg.sender.username %}">
+          {{ msg.sender.username }}
+        </a>
+      {% endif %}
+      <br />
+      {{ msg.content }}
+      <small>{{ msg.timestamp }}</small>
+    </div>
+  {% endfor %}
+{% else %}
+  <p class="empty">No direct messages yet.</p>
+{% endif %}
+
+      <!--[AI-CITE GROUP-INBOX-LOGIC] -->
+      <h3 class="section-title">Group Conversations</h3>
+      {% if group_conversations %}
+        {% for convo in group_conversations %}
           <div class="message">
-            {% if not msg.is_read %}
-            <span class="notification-dot"></span>
-            {% endif %}
-            <!-- <b>From:</b> -->
-            <a href="{% url 'conversation_view' msg.sender.username %}">
-              {{ msg.sender.username }}
+            <b>Group:</b>
+            <a href="{% url 'group_conversation_view' convo.id %}">
+              {{ convo.name|default:"Group conversation" }}
             </a>
             <br />
-            <p class="no-wrap-text">{{ msg.content }}</p>
-            <small>{{ msg.timestamp }}</small>
+            {% with last=convo.messages.last %}
+              {% if last %}
+                <small>Last message by {{ last.sender.username }} — {{ last.timestamp }}</small>
+              {% else %}
+                <small>No messages yet.</small>
+              {% endif %}
+            {% endwith %}
           </div>
         {% endfor %}
       {% else %}
-        <p class="empty">No messages yet.</p>
+        <p class="empty">No group conversations yet.</p>
       {% endif %}
 
+    <a href="{% url 'home' request.user.pk %}" class="back">← Back to Account</a>
       <div class="button-container">
         <a href="{% url 'user_list' %}" class="button">Message Users</a>
         <a href="{% url 'index' %}" class="button">Return to Home</a>

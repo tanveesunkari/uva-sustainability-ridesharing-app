@@ -1,33 +1,55 @@
+# Source / AI Citation [AI-CITE GROUP-VIEWS]
+# Description: Logic for creating and viewing group conversations, including
+#   adding multiple participants, validating membership, and sending messages
+#   within a group chat thread
+# Prompt: "How do I update my Django messaging views so they support creating
+#   group chats and posting messages inside group conversations?"
+# AI Use: Guidance generated with ChatGPT on 2025-12-07
+# Notes: Integrated AI-suggested structure into the existing direct-messaging views.
+
 from django.contrib.contenttypes.models import ContentType
 from django.http import HttpResponseBadRequest
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
+from django.db.models import Q
+
 from notifications.models import Notification
 from notifications.signals import notify
-from .models import Message
-from django.db.models import Q, OuterRef, Subquery
+
+from .models import Message, Conversation
+
 
 User = get_user_model()
 
 @login_required
 def inbox(request):
-    """Show all messages received by the logged-in user."""
-    latest_messages = Message.objects.filter(sender=OuterRef('sender'), recipient=request.user).order_by('-timestamp')
-    messages = Message.objects.filter(pk=Subquery(latest_messages.values('pk')[:1]))
+    messages = (
+        Message.objects
+        .filter(
+            Q(sender=request.user) | Q(recipient=request.user),
+            conversation__isnull=True,
+        )
+        .select_related('sender', 'recipient')
+        .order_by('-timestamp')
+    )
+    # [AI-CITE GROUP-VIEWS] List group conversations user belongs to
+    group_conversations = (
+        Conversation.objects
+        .filter(is_group=True, participants=request.user)
+        .prefetch_related('participants', 'messages')
+        .distinct()
+    )
 
-    #Sending only most recent message per conversation
-    return render(request, 'messaging/inbox.html', {'messages': messages})
+    return render(request, 'messaging/inbox.html', {
+        'messages': messages,
+        'group_conversations': group_conversations,
+    })
 
 @login_required
 def send_message(request, recipient_id):
-    """Send a message to another user or redirect to existing conversation.
-    Change: Only route to conversation view.
-    """
     recipient = get_object_or_404(User, id=recipient_id)
-    return redirect("conversation_view", username=recipient.username)
 
-    '''
     #Check if there’s already a conversation between these two users
     existing_messages = Message.objects.filter(
         Q(sender=request.user, recipient=recipient) |
@@ -35,10 +57,8 @@ def send_message(request, recipient_id):
     )
 
     if existing_messages.exists():
-        # Redirect to existing conversation view 
         return redirect('conversation_view', username=recipient.username)
 
-    #no conversation exists 
     if request.method == 'POST':
         content = request.POST.get('content')
         if content:
@@ -47,11 +67,9 @@ def send_message(request, recipient_id):
             return redirect('conversation_view', username=recipient.username)
 
     return render(request, 'messaging/send_message.html', {'recipient': recipient})
-    '''
 
 @login_required
 def user_list(request):
-    """Display a list of all users (except the logged-in one)."""
     users = User.objects.exclude(id=request.user.id)
     return render(request, 'messaging/user_list.html', {'users': users})
 
@@ -63,7 +81,7 @@ def conversation_view(request, username):
     # Mark messages received as read
     Message.objects.filter(sender=other_user, recipient=request.user, is_read=False).update(is_read=True)
 
-    # Get all messages between two users 
+    # Get all messages between two users
     messages = Message.objects.filter(
         Q(sender=request.user, recipient=other_user) |
         Q(sender=other_user, recipient=request.user)
@@ -82,7 +100,8 @@ def conversation_view(request, username):
                 recipient=other_user,
                 content=content
             )
-        notify.send(request.user, recipient=other_user, verb=f"{request.user.username} sent you a message!")
+            notify.send(request.user, recipient=other_user, verb=f"{request.user.username} sent you a message!")
+
         return redirect('conversation_view', username=other_user.username)
 
     return render(request, 'messaging/conversation.html', {
@@ -113,3 +132,56 @@ def clear_all_notifications(request):
         return redirect(redirect_link)
     else:
         return HttpResponseBadRequest("error clearing the notification")
+
+# [AI-CITE GROUP-VIEWS] Group creation logic suggested by AI
+@login_required
+def create_group_conversation(request):
+    users = User.objects.exclude(id=request.user.id)
+
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        member_ids = request.POST.getlist('members')
+
+        if member_ids:
+            convo = Conversation.objects.create(
+                name=name or None,
+                is_group=True,
+            )
+
+            convo.participants.add(request.user)
+            convo.participants.add(*User.objects.filter(id__in=member_ids))
+
+            return redirect('group_conversation_view', conversation_id=convo.id)
+
+    return render(request, 'messaging/create_group.html', {
+        'users': users,
+    })
+
+# [AI-CITE GROUP-VIEWS] Group message-thread logic suggested by AI
+@login_required
+def group_conversation_view(request, conversation_id):
+    """
+    View a specific group conversation and send messages in it.
+    """
+    convo = get_object_or_404(
+        Conversation,
+        id=conversation_id,
+        is_group=True,
+        participants=request.user,
+    )
+    messages = convo.messages.select_related('sender').order_by('timestamp')
+
+    if request.method == 'POST':
+        content = request.POST.get('content', '').strip()
+        if content:
+            Message.objects.create(
+                sender=request.user,
+                conversation=convo,
+                content=content,
+            )
+            return redirect('group_conversation_view', conversation_id=convo.id)
+
+    return render(request, 'messaging/group_conversation.html', {
+        'conversation': convo,
+        'messages': messages,
+    })

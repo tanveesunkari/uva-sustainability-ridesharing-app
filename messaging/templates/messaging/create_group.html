@@ -1,0 +1,164 @@
+<!--
+Source / AI Citation [AI-CITE GROUP-UI]
+Description: AI assistance was used for improving the visual design of the
+  group conversation page, such as chat bubble layout, container design,
+  spacing, and color choices.
+Prompt: "Improve the UI of my Django group conversation chat page using clean
+  HTML and CSS."
+AI Use: ChatGPT contributed UI layout and styling refinements on 2025-12-07.
+-->
+
+
+<!--
+Source / AI Citation [AI-CITE GROUP-CHECKBOX-LOGIC]
+Description: Description: AI-assisted logic for creating a multi-select checkbox list using
+the same field name ("members") to submit selected user IDs.
+Prompt: "How do I create a Django template checkbox list where selecting multiple
+  users sends their IDs as a list to the backend?"
+AI Use: ChatGPT provided the checkbox-list pattern on 2025-12-07.
+-->
+
+
+<!--[AI-CITE GROUP-UI] -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Group Conversation</title>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background: #f7f9fc;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .container {
+        text-align: left;
+        background: white;
+        padding: 3rem 4rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        width: 450px;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+
+      h2 {
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        color: #333;
+        text-align: center;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #333;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 0.6rem 0.75rem;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        margin-bottom: 1.25rem;
+        font-family: inherit;
+      }
+
+      .user-list {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.75rem 0.75rem 0.25rem;
+        max-height: 220px;
+        overflow-y: auto;
+        margin-bottom: 1.5rem;
+        background: #f9fbff;
+      }
+
+      .user-item {
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+      }
+
+      .user-item label {
+        font-weight: 500;
+      }
+
+      button {
+        display: inline-block;
+        width: 100%;
+        padding: 0.75rem 1.75rem;
+        font-size: 1rem;
+        color: white;
+        background: #3b82f6;
+        border: none;
+        border-radius: 0.75rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      button:hover {
+        background: #2563eb;
+        transform: scale(1.02);
+      }
+
+      a.back {
+        display: inline-block;
+        margin-top: 1.25rem;
+        color: #007bff;
+        text-decoration: none;
+        text-align: center;
+        width: 100%;
+      }
+
+      a.back:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+
+
+  <body>
+    <div class="container">
+      <h2>Create Group Conversation</h2>
+
+      <form method="post">
+        {% csrf_token %}
+
+        <label for="name">Group Name</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          placeholder="enter group name"
+        />
+        <!--[AI-CITE GROUP-CHECKBOX-LOGIC]-->
+        <label>Select Members</label>
+        <div class="user-list">
+          {% for u in users %}
+            <div class="user-item">
+              <label>
+                <input type="checkbox" name="members" value="{{ u.id }}" />
+                {{ u.username }}
+              </label>
+            </div>
+          {% empty %}
+            <p>No other users available.</p>
+          {% endfor %}
+        </div>
+
+        <button type="submit">Create Group</button>
+      </form>
+
+      <a href="{% url 'inbox' %}" class="back">← Back to Inbox</a>
+    </div>
+  </body>
+</html>

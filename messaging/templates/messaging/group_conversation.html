@@ -1,0 +1,95 @@
+<!--
+[AI-CITE GROUP-PARTICIPANT-LIST]
+Description: AI-assisted pattern for formatting a participant list with comma
+separation using `forloop.last`.
+Prompt: "How do I display a list of participants in a Django template with
+commas between names?"
+AI Use: ChatGPT suggested the loop formatting on 2025-12-07.
+-->
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ conversation.name|default:"Group Conversation" }}</title>
+  <style>
+    body { font-family: "Inter", sans-serif; background:#f7f9fc; }
+    .chat-box {
+      max-width:600px;
+      margin:2rem auto;
+      background:white;
+      padding:1.5rem;
+      border-radius:12px;
+      box-shadow:0 4px 16px rgba(0,0,0,0.1);
+    }
+    .msg {
+      margin-bottom:1rem;
+      padding:0.5rem 1rem;
+      border-radius:10px;
+      max-width:70%;
+    }
+    .me   { background:#dbeafe; margin-left:auto; text-align:right; }
+    .them { background:#f1f4fb; text-align:left; }
+    small {
+      display:block;
+      color:#666;
+      font-size:0.8rem;
+      margin-top:0.25rem;
+    }
+    form { display:flex; margin-top:1rem; }
+    textarea {
+      flex:1;
+      border-radius:8px;
+      border:1px solid #ccc;
+      padding:0.5rem;
+      font-family: inherit;
+    }
+    button {
+      margin-left:0.5rem;
+      border:none;
+      border-radius:8px;
+      background:#3b82f6;
+      color:white;
+      padding:0.5rem 1rem;
+      cursor:pointer;
+    }
+    .participants {
+      font-size:0.85rem;
+      color:#555;
+      margin-bottom:1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-box">
+    <h2>{{ conversation.name|default:"Group Conversation" }}</h2>
+    
+  <!-- [AI-CITE GROUP-PARTICIPANT-LIST] -->
+    <div class="participants">
+      Participants:
+      {% for u in conversation.participants.all %}
+        {{ u.username }}{% if not forloop.last %}, {% endif %}
+      {% endfor %}
+    </div>
+
+    {% for m in messages %}
+      <div class="msg {% if m.sender == request.user %}me{% else %}them{% endif %}">
+        {{ m.content }}
+        <small>{{ m.sender.username }} — {{ m.timestamp }}</small>
+      </div>
+    {% empty %}
+      <p>No messages yet.</p>
+    {% endfor %}
+
+    <form method="post">
+      {% csrf_token %}
+      <textarea name="content" rows="2" placeholder="Type a message..."></textarea>
+      <button type="submit">Send</button>
+    </form>
+
+    <p><a href="{% url 'inbox' %}">← Back to Inbox</a></p>
+  </div>
+</body>
+</html>
