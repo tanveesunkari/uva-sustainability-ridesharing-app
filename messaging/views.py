@@ -6,6 +6,8 @@
 #   group chats and posting messages inside group conversations?"
 # AI Use: Guidance generated with ChatGPT on 2025-12-07
 # Notes: Integrated AI-suggested structure into the existing direct-messaging views.
+#Prompt: I want most recent message sent from the user to display and none of their other messages 2025-12-09
+#Notes: Used code provided by ChatGPT to make our inbox more user friendly
 
 """
 Source: Adapted from Django notifications-hq repo documentation
@@ -24,21 +26,29 @@ from notifications.models import Notification
 from notifications.signals import notify
 
 from .models import Message, Conversation
+from django.db.models import OuterRef, Subquery
 
 
 User = get_user_model()
 
 @login_required
 def inbox(request):
+
+    latest_incoming = Message.objects.filter(
+        sender = OuterRef("sender"),
+        recipient = request.user,
+        conversation__isnull = True,
+    ).order_by("-timestamp")
+
+
+
     messages = (
         Message.objects
-        .filter(
-            Q(sender=request.user) | Q(recipient=request.user),
-            conversation__isnull=True,
-        )
+        .filter(pk = Subquery(latest_incoming.values("pk")[:1]))
         .select_related('sender', 'recipient')
         .order_by('-timestamp')
     )
+
     # [AI-CITE GROUP-VIEWS] List group conversations user belongs to
     group_conversations = (
         Conversation.objects
