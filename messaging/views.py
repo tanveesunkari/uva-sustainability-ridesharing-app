@@ -1,20 +1,46 @@
+# Source / AI Citation [AI-CITE GROUP-VIEWS]
+# Description: Logic for creating and viewing group conversations, including
+#   adding multiple participants, validating membership, and sending messages
+#   within a group chat thread
+# Prompt: "How do I update my Django messaging views so they support creating
+#   group chats and posting messages inside group conversations?"
+# AI Use: Guidance generated with ChatGPT on 2025-12-07
+# Notes: Integrated AI-suggested structure into the existing direct-messaging views.
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
-from .models import Message
+from .models import Message, Conversation
 from django.db.models import Q
 
 User = get_user_model()
 
 @login_required
 def inbox(request):
-    """Show all messages received by the logged-in user."""
-    messages = Message.objects.filter(recipient=request.user).order_by('-timestamp')
-    return render(request, 'messaging/inbox.html', {'messages': messages})
+    messages = (
+        Message.objects
+        .filter(
+            Q(sender=request.user) | Q(recipient=request.user),
+            conversation__isnull=True,   
+        )
+        .select_related('sender', 'recipient')
+        .order_by('-timestamp')
+    )
+  # [AI-CITE GROUP-VIEWS] List group conversations user belongs to
+    group_conversations = (
+        Conversation.objects
+        .filter(is_group=True, participants=request.user)
+        .prefetch_related('participants', 'messages')
+        .distinct()
+    )
+
+    return render(request, 'messaging/inbox.html', {
+        'messages': messages,
+        'group_conversations': group_conversations,
+    })
 
 @login_required
 def send_message(request, recipient_id):
-    """Send a message to another user or redirect to existing conversation."""
     recipient = get_object_or_404(User, id=recipient_id)
 
     #Check if there’s already a conversation between these two users
@@ -24,10 +50,8 @@ def send_message(request, recipient_id):
     )
 
     if existing_messages.exists():
-        # Redirect to existing conversation view 
         return redirect('conversation_view', username=recipient.username)
 
-    #no conversation exists 
     if request.method == 'POST':
         content = request.POST.get('content')
         if content:
@@ -38,7 +62,6 @@ def send_message(request, recipient_id):
 
 @login_required
 def user_list(request):
-    """Display a list of all users (except the logged-in one)."""
     users = User.objects.exclude(id=request.user.id)
     return render(request, 'messaging/user_list.html', {'users': users})
 
@@ -46,14 +69,11 @@ def user_list(request):
 @login_required
 def conversation_view(request, username):
     other_user = get_object_or_404(User, username=username)
-
-    # Get all messages between two users 
     messages = Message.objects.filter(
         Q(sender=request.user, recipient=other_user) |
         Q(sender=other_user, recipient=request.user)
     ).order_by('timestamp')
 
-    # Handle sending a new message in the same thread
     if request.method == 'POST':
         content = request.POST.get('content', '').strip()
         if content:
@@ -66,5 +86,58 @@ def conversation_view(request, username):
 
     return render(request, 'messaging/conversation.html', {
         'other_user': other_user,
+        'messages': messages,
+    })
+
+# [AI-CITE GROUP-VIEWS] Group creation logic suggested by AI
+@login_required
+def create_group_conversation(request):
+    users = User.objects.exclude(id=request.user.id)
+
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        member_ids = request.POST.getlist('members')  
+
+        if member_ids:
+            convo = Conversation.objects.create(
+                name=name or None,
+                is_group=True,
+            )
+
+            convo.participants.add(request.user)
+            convo.participants.add(*User.objects.filter(id__in=member_ids))
+
+            return redirect('group_conversation_view', conversation_id=convo.id)
+
+    return render(request, 'messaging/create_group.html', {
+        'users': users,
+    })
+
+# [AI-CITE GROUP-VIEWS] Group message-thread logic suggested by AI
+@login_required
+def group_conversation_view(request, conversation_id):
+    """
+    View a specific group conversation and send messages in it.
+    """
+    convo = get_object_or_404(
+        Conversation,
+        id=conversation_id,
+        is_group=True,
+        participants=request.user, 
+    )
+    messages = convo.messages.select_related('sender').order_by('timestamp')
+
+    if request.method == 'POST':
+        content = request.POST.get('content', '').strip()
+        if content:
+            Message.objects.create(
+                sender=request.user,
+                conversation=convo, 
+                content=content,
+            )
+            return redirect('group_conversation_view', conversation_id=convo.id)
+
+    return render(request, 'messaging/group_conversation.html', {
+        'conversation': convo,
         'messages': messages,
     })

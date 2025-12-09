@@ -1,3 +1,14 @@
+<!--
+Source / AI Citation [AI-CITE USERLIST-UI]
+Description: AI-assisted styling for the user list page, including container
+layout, spacing, button design, and visual enhancements. Core template logic was 
+written independently.
+Prompt: "Improve the UI of a Django template that lists users and provides a
+Send Message button."
+AI Use: ChatGPT provided styling refinements on 2025-11-10.
+-->
+
+
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -89,6 +100,9 @@
         <p>No other users found.</p>
       {% endif %}
 
+            <br />
+      <a href="{% url 'create_group_conversation' %}" class="button">New Group Conversation</a>
+      <br />
       <a href="{% url 'inbox' %}" class="back">← Back to Inbox</a>
     </div>
   </body>

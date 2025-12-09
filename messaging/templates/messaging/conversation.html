@@ -1,3 +1,17 @@
+<!--
+Source / AI Citation [AI-CITE CONVO-UI]
+Description: UI improvements to the existing conversation page, including
+  chat bubble styling, layout enhancements, color scheme, spacing, and modern
+  card-style design.
+Prompt: "Improve the UI of my Django direct-message conversation page to make it
+  cleaner and more modern using simple HTML and CSS."
+AI Use: ChatGPT provided layout and styling refinements on 2025-11-10.
+Notes: AI assistance was used to improve the visual design of the conversation page. 
+ChatGPT contributed styling ideas such as chat bubble layout, spacing, colors, etc.
+-->
+
+
+<!--[AI-CITE CONVO-UI] -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,6 +32,8 @@
   </style>
 </head>
 <body>
+
+  <!-- Chat Box Container -->
   <div class="chat-box">
     <h2>Conversation with {{ other_user.username }}</h2>
     {% for m in messages %}
