@@ -872,8 +872,9 @@ Notes: We updated to this html throughout the course of the project to add or re
 
     <main class="page-shell">
       {% if user.is_authenticated %}
-      <!-- Background picker -->
-      <div class="bg-picker-row">
+      <div style="display: flex; justify-content: space-between" >
+        <!-- Background picker -->
+        <div class="bg-picker-row">
           <div>
             <form
               method="POST"
@@ -892,7 +893,20 @@ Notes: We updated to this html throughout the course of the project to add or re
               <button type="submit" class="bg-picker-button">Save</button>
             </form>
           </div>
+        </div>
+        {% if user.is_suspended %}
+          <div>
+            <button
+                  type="button"
+                  class="btn btn-outline btn-danger"
+                  onclick="openModal('account-suspended')"
+            >
+              Account Suspended
+            </button>
+          </div>
+        {% endif %}
       </div>
+
 
       {% include "accounts/search_filter.html" %}
       <!-- Notification Panel -->
@@ -1311,7 +1325,21 @@ Notes: We updated to this html throughout the course of the project to add or re
             {% endif %} {% empty %}
             <p class="section-subtitle">No rides have been created yet.</p>
             {% endfor %}
-          </div>
+            <div id="account-suspended" class="modal-overlay hidden">
+              <div class="modal-card">
+                <h3 class="modal-title">Your account is currently suspended.</h3>
+                <p class="modal-subtitle">You will not be able to create rides while you are suspended.</p>
+                <div class="modal-actions">
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-small"
+                    onclick="closeModal('account-suspended')"
+                  >
+                    Exit
+                  </button>
+                </div>
+              </div>
+            </div>
         </section>
 
         <!-- Ride requests -->
