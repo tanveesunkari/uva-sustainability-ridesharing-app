@@ -1,0 +1,28 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+<h2>Edit Profile Picture</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">Save Changes</button>
+</form>
+
+<hr>
+
+<h3>Current Picture:</h3>
+
+{% if user.profile_image and user.profile_image.image_file %}
+    <img src="{{ user.profile_image.image_file.url }}" 
+         alt="Profile Picture" 
+         style="width:150px; height:150px; border-radius:50%;">
+{% else %}
+    <p>No profile picture uploaded.</p>
+{% endif %}
+
+<h4>Current Visibility:</h4>
+<p>{{ user.profile_image.visibility|title }}</p>
+
+{% endblock %}

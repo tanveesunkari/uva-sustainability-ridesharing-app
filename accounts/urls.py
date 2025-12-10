@@ -14,7 +14,8 @@ urlpatterns = [
     path("moderator-settings/promote-user/<int:user_id>", views.promote_user, name="promote_user"),
     path("moderator-settings/demote-user/<int:user_id>", views.demote_user, name="demote_user"),
     path('upload-profile-picture/', views.upload_profile_picture, name='upload_profile_picture'),
-
+    path("edit-profile-image/", views.edit_profile_image, name="edit_profile_image"),
+    path("profile-image-url/<int:user_id>/", views.get_profile_image_url, name="get_profile_image_url"),
     path("change-bg-color/", views.change_bg_color, name="change_bg_color"),
 
 ]
