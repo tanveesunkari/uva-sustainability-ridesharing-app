@@ -17,7 +17,19 @@ class DeleteAccountForm(forms.ModelForm):
 class AccountSetupForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ("username", "profile_picture", "user_bio", "user_interests")
+        fields = ("username", "user_bio", "user_interests")
         widgets = {
             "user_interests": forms.CheckboxSelectMultiple(),
         }
+
+class ProfileImageForm(forms.ModelForm):
+    class Meta:
+        model = ProfileImage
+        fields = ['image_file', 'visibility']
+
+        widgets = {
+            'visibility': forms.Select(),
+        }
+
+    # Not required to upload a new picture every time
+    image_file = forms.ImageField(required=False)

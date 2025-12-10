@@ -1,5 +1,8 @@
 from allauth.account.signals import user_logged_in, user_signed_up
 from django.dispatch import receiver
+from django.db.models.signals import post_save
+from .models import User, ProfileImage
+
 
 # Hardcoding a moderator account for testing purposes
 hardcoded_email = "cs3240a12.testuser@gmail.com"
@@ -32,3 +35,20 @@ def set_user_type_on_signup(request, user, **kwargs):
             user.username = google_name
 
     user.save()
+
+# ------------------------------
+# NEW SIGNALS FOR PROFILE IMAGE
+# ------------------------------
+
+@receiver(post_save, sender=User)
+def create_profile_image(sender, instance, created, **kwargs):
+    if created:
+        # Create a blank ProfileImage for this user
+        ProfileImage.objects.create(user=instance)
+
+
+@receiver(post_save, sender=User)
+def save_profile_image(sender, instance, **kwargs):
+    # Ensure profile image exists & is saved
+    if hasattr(instance, "profile_image"):
+        instance.profile_image.save()

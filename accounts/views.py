@@ -11,10 +11,14 @@ from django.http import HttpResponse, HttpResponseRedirect, HttpResponseBadReque
 from django.contrib.auth import login, logout, authenticate, get_user_model
 from django.urls import reverse
 from django.contrib import messages
+<<<<<<< HEAD
 from notifications.models import Notification
+=======
+from .forms import ProfileImageForm
+>>>>>>> sprint5
 
 from ridesharing.models import Ride, RideRequest
-from .models import Profile
+from .models import ProfileImage
 from .forms import EditAccountForm, DeleteAccountForm, AccountSetupForm
 
 # Create your views here.
@@ -187,6 +191,7 @@ def upload_profile_picture(request):
     return render(request, 'accounts/upload_profile_picture.html')
 
 @login_required
+<<<<<<< HEAD
 def clear_notification(request, pk):
     if request.method == "POST":
         notification = Notification.objects.get(pk=pk, recipient=request.user)
@@ -209,3 +214,55 @@ def clear_all_notifications(request):
         return redirect(redirect_link)
     else:
         return HttpResponseBadRequest("error clearing the notification")
+=======
+def edit_profile_image(request):
+    profile_image = request.user.profile_image  # thanks to OneToOne + signal
+
+    if request.method == "POST":
+        form = ProfileImageForm(request.POST, request.FILES, instance=profile_image)
+        
+        if form.is_valid():
+            form.save()
+            return redirect("account_settings")  # change if your profile/settings page is named differently
+    else:
+        form = ProfileImageForm(instance=profile_image)
+
+    return render(request, "accounts/edit_profile_image.html", {"form": form})
+
+
+import boto3
+from django.http import JsonResponse, HttpResponseForbidden
+from django.conf import settings
+from .models import ProfileImage
+from django.contrib.auth.decorators import login_required
+
+@login_required
+def get_profile_image_url(request, user_id):
+    try:
+        profile_image = ProfileImage.objects.get(user__id=user_id)
+    except ProfileImage.DoesNotExist:
+        return HttpResponseForbidden("No profile image found.")
+
+    # Visibility rules
+    if profile_image.visibility == "private" and request.user.id != user_id:
+        return HttpResponseForbidden("You do not have permission to view this image.")
+
+    # Generate signed URL
+    s3 = boto3.client(
+        's3',
+        aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+        aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+        region_name=settings.AWS_S3_REGION_NAME
+    )
+
+    url = s3.generate_presigned_url(
+        ClientMethod='get_object',
+        Params={
+            'Bucket': settings.AWS_STORAGE_BUCKET_NAME,
+            'Key': profile_image.image_file.name
+        },
+        ExpiresIn=300  # URL valid for 5 minutes
+    )
+
+    return JsonResponse({"url": url})
+>>>>>>> sprint5

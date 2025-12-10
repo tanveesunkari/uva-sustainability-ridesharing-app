@@ -32,7 +32,7 @@ INSTALLED_APPS = [
     "accounts.apps.AccountsConfig", #added accounts app from the apps.py
     "messaging", #added messaging app from the apps.py
     "ridesharing", #added ridesharing app from the apps.py
-    "notifications", # https://github.com/django-notifications/django-notifications
+    # "notifications", # https://github.com/django-notifications/django-notifications
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
