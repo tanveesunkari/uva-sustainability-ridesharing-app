@@ -11,11 +11,8 @@ from django.http import HttpResponse, HttpResponseRedirect, HttpResponseBadReque
 from django.contrib.auth import login, logout, authenticate, get_user_model
 from django.urls import reverse
 from django.contrib import messages
-<<<<<<< HEAD
 from notifications.models import Notification
-=======
 from .forms import ProfileImageForm
->>>>>>> sprint5
 
 from ridesharing.models import Ride, RideRequest
 from .models import ProfileImage
